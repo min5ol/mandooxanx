@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "published_at": "2026-11-27",
+  "published_at": "2026-12-06",
   "shortcuts": {
     "youtube_downloader": {
       "name": "YouTube Downloader",
@@ -20,13 +20,14 @@
     "instagram_downloader": {
       "name": "인스타 미디어 다운로드",
       "status": "published",
-      "version": "1.1.1",
-      "version_code": 1001001,
-      "install_url": "https://www.icloud.com/shortcuts/c10ec80525824af689ec75d239eef87c",
+      "version": "1.1.2",
+      "version_code": 1001002,
+      "install_url": "https://www.icloud.com/shortcuts/7046f5f7a8de4dfab8efae16add90abb",
       "notes": [
-        "로그인·로그아웃 흐름 통합 및 2차 인증 중 불필요한 종료·인증 재개 반복 오류 수정",
-        "열람 권한이 있는 비공개 계정 스토리의 Instagram 공유 링크(/share/) 인식 개선",
-        "링크 인식 실패 원인 안내 및 개인정보를 제외한 세부 제보 정보 개선"
+        "독립 WebKit 로그인 화면 도입, 메일·문자 인증 중 앱 전환 시 화면 초기화 개선 및 인증 완료 확인",
+        "음악 포함 사진 스토리의 사진만·음악 포함 영상만·둘 다 저장, 일반 사진의 음악 오인 및 선택 메뉴 개선",
+        "미디어 조회 401·404 대응, 스토리 추출 중단 분류, 인증 세션 활용 및 후보별 오류 진단 개선",
+        "구버전 pip 조건부 복구, 엔진 파일 누락 대응, 이미지 호환 변환 및 사진 앱 저장 진단 개선"
       ],
       "detail_url": "https://app.notion.com/p/421672d9690b816baabace4550da76b4",
       "required": false
