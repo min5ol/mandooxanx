@@ -31,6 +31,21 @@
       ],
       "detail_url": "https://app.notion.com/p/421672d9690b816baabace4550da76b4",
       "required": false
+    },
+    "tiktok_downloader": {
+      "name": "틱톡 다운로드",
+      "status": "published",
+      "version": "1.0.0",
+      "version_code": 1000000,
+      "install_url": "https://www.icloud.com/shortcuts/d73047beab2e4f17aef86506f4ad3910",
+      "notes": [
+        "일반 영상·커버 동시 또는 단독 저장, 사진 게시물·스토리·프로필 사진 저장",
+        "고화질 후보 비교 및 실제 품질 검사, 제공 시 4K, 워터마크 포함·미확인 후보 확인",
+        "다중 미디어 미리보기 및 선택, PhotoKit 직접 저장, 원본 게시일·다운로드 날짜 선택",
+        "게시물 설명·링크 복사, 원본 게시물 복귀, MDX Console UI 및 오류 제보"
+      ],
+      "detail_url": "https://app.notion.com/p/42e672d9690b81f692bbd6899e688341",
+      "required": false
     }
   }
 }

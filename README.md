@@ -1,5 +1,7 @@
 # 🥟 만두양의 단축어 스튜디오
 
+> **틱톡 다운로드 v1.0.0 (2026-12-06):** 영상·커버·사진·스토리·프로필 사진 저장, 고화질 후보 비교, 미리보기 및 사진 앱 직접 저장을 지원합니다. [최신 설치](https://www.icloud.com/shortcuts/d73047beab2e4f17aef86506f4ad3910) · [상세 안내](https://app.notion.com/p/42e672d9690b81f692bbd6899e688341).
+
 > **인스타 미디어 다운로드 v1.1.2 (2026-12-06):** 새 로그인 화면, 음악 스토리 사진·영상 선택 저장, 미디어 탐색 및 실행 환경 안정성을 개선했습니다. [최신 설치](https://www.icloud.com/shortcuts/7046f5f7a8de4dfab8efae16add90abb) · [상세 안내](https://app.notion.com/p/421672d9690b816baabace4550da76b4).
 
 > **인스타 미디어 다운로드 v1.1.1 (2026-11-27):** 로그인 및 2차 인증 오류와 비공개 스토리 공유 링크 인식 오류를 수정했습니다. [최신 v1.1.2 설치](https://www.icloud.com/shortcuts/7046f5f7a8de4dfab8efae16add90abb) · [상세 안내](https://app.notion.com/p/421672d9690b816baabace4550da76b4).
@@ -16,6 +18,7 @@
 - **배포 허브 (Notion)**: https://candy-acapella-626.notion.site/41e672d9690b8106a774cee4245980b3
 - **YouTube Downloader 안내**: https://app.notion.com/p/41e672d9690b812a9658e32d6458de5a
 - **인스타 미디어 다운로드 안내**: https://app.notion.com/p/421672d9690b816baabace4550da76b4
+- **틱톡 다운로드 안내**: https://app.notion.com/p/42e672d9690b81f692bbd6899e688341
 - **업데이트 JSON**: https://min5ol.github.io/mandooxanx/updates.json
 - **업데이트 서비스 안내**: https://min5ol.github.io/mandooxanx/
 
@@ -106,16 +109,43 @@ Instagram 공유 메뉴에서 실행하거나 단축어 앱에서 복사한 링�
 
 오류 제보: [SpinSpin](https://spin-spin.com/mandooxanx) · [X](https://x.com/mandooxanx).
 
+## 틱톡 다운로드 v1.0.0
+
+> 좋아하는 순간을, 더 선명하게.
+
+[🥟 최신 단축어 설치](https://www.icloud.com/shortcuts/d73047beab2e4f17aef86506f4ad3910) · [Notion 사용 안내](https://app.notion.com/p/42e672d9690b81f692bbd6899e688341)
+
+### 지원 기능
+
+- **영상·커버** · 일반 영상, 영상과 커버 동시 저장, 커버 단독 저장을 지원합니다.
+- **사진 게시물** · 단일 사진 및 다중 사진을 미리보기에서 전체 또는 개별 선택하여 저장합니다.
+- **스토리·프로필 사진** · 접근 가능한 사진·영상 스토리의 현재 항목, 전체 또는 개별 선택 및 제공되는 프로필 사진을 저장합니다.
+- **최고화질 및 워터마크** · 여러 후보를 비교하고 실제 품질을 검사합니다. 제공되는 경우 4K 소스를 확보하며 워터마크 없는 후보를 우선하고 포함·미확인 후보는 저장 전 확인합니다.
+- **품질 보존** · 호환 가능한 영상·오디오 스트림을 보존하고 불필요한 재인코딩을 피합니다. 별도 음원 추출은 제공하지 않습니다.
+- **사진 앱 직접 저장** · PhotoKit 직접 저장, 원본 게시일·다운로드 날짜 선택, 실패 시 복구용 파일 보존을 지원합니다.
+- **편의 기능** · 공유 시트·클립보드·직접 입력, 게시물 설명과 정리된 링크 복사, 원본 게시물 복귀, MDX Console UI 및 오류 제보 정보 복사를 지원합니다.
+- **자동 업데이트 확인** · 새 작업 전에 공개 버전을 확인하고 사용자 승인 후 설치 링크를 안내합니다. 자동 교체는 하지 않습니다.
+
+### v1.0.0 첫 정식 배포 (2026.12.06)
+
+iPhone에 a-Shell mini를 설치하고 단축어를 추가하세요. 이름은 ‘틱톡 다운로드’를 유지하고 필요한 사진 추가·앱 실행 권한을 허용해 주세요. TikTok 공유 메뉴 또는 단축어 직접 실행으로 링크를 전달하고 저장 종류와 날짜를 선택하세요. 다중 미디어는 전체 또는 원하는 항목을 선택합니다. 처리 중에는 a-Shell mini를 강제 종료하지 마세요.
+
+완료 후 사진 앱의 최근 저장된 항목 또는 선택한 기록 날짜를 확인하세요. 사진 앱 저장 실패 시 파일 앱의 a-Shell mini 내 mdx_tiktok_recovery 폴더에서 복구용 파일을 확인할 수 있습니다.
+
+제작자 기기의 RC4.004 핵심 기능 체크리스트 통과를 기준으로 공개합니다. 로그인 전용 콘텐츠와 LIVE, 별도 음원 저장은 지원하지 않습니다. 제공 화질, 워터마크, 스토리 접근 가능 여부는 콘텐츠에 따라 달라지며 실제 업로드 원본을 보장하지 않습니다. 기기별 신규 설치와 향후 업데이트 알림은 추가 확인이 필요합니다.
+
+오류 제보: [SpinSpin](https://spin-spin.com/mandooxanx) · [X](https://x.com/mandooxanx). 저장 권한이 있는 콘텐츠에 사용해 주세요.
+
 ## 구성
 
 | 파일 | 역할 |
 | --- | --- |
 | `docs/updates.json` | 단축어별 최신 공개 버전, 실제 설치 링크, 변경 내역 |
-| `docs/index.html` | GitHub Pages 방문자를 Notion 배포 허브로 안내 |
+| `docs/index.html` | 제품 목록 및 상세 안내, Notion 배포 허브 연결 |
 | `scripts/validate_manifest.py` | JSON 형식, 버전 코드, iCloud URL을 배포 전 검사 |
 | `.github/workflows/publish-pages.yml` | PR에서 JSON 검사, main 병합 뒤 GitHub Pages 자동 배포 |
 
-> **현재 공개 버전:** YouTube Downloader **v1.1.0**, 인스타 미디어 다운로드 **v1.1.2**. 두 항목 모두 `published`로 등록되어 있습니다. 설치 환경은 iPhone + a-Shell mini이며, 기기별 최초 실행 검증은 별도로 권장합니다.
+> **현재 공개 버전:** YouTube Downloader **v1.1.0**, 인스타 미디어 다운로드 **v1.1.2**, 틱톡 다운로드 **v1.0.0**. 세 항목 모두 `published`로 등록되어 있습니다. 설치 환경은 iPhone + a-Shell mini이며, 기기별 최초 실행 검증은 별도로 권장합니다.
 
 ## 처음 설정할 때
 
@@ -140,12 +170,12 @@ GitHub Pages 배포는 Actions 워크플로를 사용합니다. `main`에 병합
 - 검증된 `https://www.icloud.com/shortcuts/<32자리 ID>`만 공개합니다.
 - 공개 JSON과 설치 링크는 외부에 보이는 값입니다. 개인 키, 토큰, 비밀번호를 절대 넣지 않습니다.
 - **자동 확인**과 **무인 자동 설치**는 다릅니다. 설치·기존 단축어 교체에는 사용자의 승인이 필요합니다.
-- YouTube Downloader와 인스타 미디어 다운로드는 **새 다운로드 실행 시 다운로드 작업 전에** 공개 버전을 확인하고, 새 버전이 있으면 설치할지 선택하도록 설계했습니다. 콜백 복귀에는 업데이트 확인을 중복 실행하지 않습니다.
+- YouTube Downloader, 인스타 미디어 다운로드, 틱톡 다운로드는 **새 다운로드 실행 시 다운로드 작업 전에** 공개 버전을 확인하고, 새 버전이 있으면 설치할지 선택하도록 설계했습니다. 콜백 복귀에는 업데이트 확인을 중복 실행하지 않습니다.
 - 설치된 단축어 내 버전 코드·업데이트 분기는 iPhone 실기기에서 별도로 확인해야 합니다.
 - 내부 Python 엔진 버전과 사용자 공개 버전은 별도로 관리합니다.
 
 ## 단축어 등록 및 다음 배포
 
-`shortcuts` 객체에 `instagram_downloader`가 정식 배포로 등록되어 있습니다. 다음 단축어는 `tiktok_downloader`처럼 고유 ID를 사용해 추가하며, 각 단축어는 자기 ID만 읽고 다른 앱의 업데이트에는 반응하지 않습니다.
+`shortcuts` 객체에 `youtube_downloader`, `instagram_downloader`, `tiktok_downloader`가 정식 배포로 등록되어 있습니다. 다음 단축어도 고유 ID를 사용해 추가하며, 각 단축어는 자기 ID만 읽고 다른 앱의 업데이트에는 반응하지 않습니다.
 
 © 2026 만두양
