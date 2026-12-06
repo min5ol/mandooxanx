@@ -7,10 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <meta name="description" content="조금 덜 누르고, 조금 더 즐기기. 만두양이 직접 만드는 iPhone 단축어 컬렉션.">
+  <meta name="description" content="조금 덜 누르고, 조금 더 즐기기. 만두양이 직접 만드는 iOS·Android 도구 컬렉션.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="MANDOO STUDIO · 만두양의 단축어">
-  <meta property="og:description" content="작고 똑똑한 도구들을 모았어요. iPhone Shortcuts by @mandooxanx">
+  <meta property="og:title" content="MANDOO STUDIO · 만두양의 도구들">
+  <meta property="og:description" content="작고 똑똑한 도구들을 모았어요. iOS & Android Tools by @mandooxanx">
   <meta property="og:url" content="https://min5ol.github.io/mandooxanx/">
   <title>MANDOO STUDIO | 만든 사람, 만두양 🥟</title>
   <style>
@@ -228,17 +228,44 @@
     @media(prefers-reduced-motion:reduce){
       *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
     }
-  .release-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:19px}.release-col,.release-help{border:1px solid var(--line);background:#fff;border-radius:22px;padding:28px}.release-col .eyebrow{color:var(--pink)}.release-col h3,.release-help h3{font-size:23px;letter-spacing:-.045em;margin:15px 0 20px}.release-row{border-top:1px solid var(--line);padding:15px 0}.release-row h4{margin:0 0 6px;font-size:14px}.release-row p,.release-help p{margin:0 0 10px;color:#746771;font-size:13px;line-height:1.85}.release-help{margin-top:19px}.release-help .release-note{color:var(--muted);font-size:12px}@media(max-width:700px){.release-panel{grid-template-columns:1fr}.release-col,.release-help{padding:21px}}</style>
+  .release-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:19px}.release-col,.release-help{border:1px solid var(--line);background:#fff;border-radius:22px;padding:28px}.release-col .eyebrow{color:var(--pink)}.release-col h3,.release-help h3{font-size:23px;letter-spacing:-.045em;margin:15px 0 20px}.release-row{border-top:1px solid var(--line);padding:15px 0}.release-row h4{margin:0 0 6px;font-size:14px}.release-row p,.release-help p{margin:0 0 10px;color:#746771;font-size:13px;line-height:1.85}.release-help{margin-top:19px}.release-help .release-note{color:var(--muted);font-size:12px}@media(max-width:700px){.release-panel{grid-template-columns:1fr}.release-col,.release-help{padding:21px}}
+    /* Product navigation: reuse original palette, cards and typography. */
+    [hidden]{display:none!important}
+    .platform-picker{display:none;gap:8px;margin:0 0 18px;padding:5px;border:1px solid var(--line);border-radius:10px;background:#f4eaee;max-width:430px}
+    .platform-picker button{flex:1;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--muted);padding:13px 18px;font-weight:700;font-size:14px}
+    .platform-picker button[aria-selected="true"]{color:var(--ink);background:#fff;border-color:var(--line);box-shadow:0 2px 6px #39202b09}
+    .product-picker{display:none;gap:7px;overflow-x:auto;scrollbar-width:thin;margin:0 0 23px;padding:4px 2px 9px}
+    .product-picker button{flex:0 0 auto;border:1px solid var(--line);background:white;color:var(--ink2);border-radius:5px;padding:10px 15px;font-size:12px;font-weight:600;white-space:nowrap}
+    .product-picker button[aria-selected="true"]{background:var(--ink);color:white;border-color:var(--ink)}
+    html.catalog-ready .platform-picker,html.catalog-ready .product-picker{display:flex}
+    html.catalog-ready .collection-grid{grid-template-columns:minmax(0,1fr)}
+    html.catalog-ready #shortcuts{padding-bottom:30px}
+    html.catalog-ready .selected-release{padding-top:0;padding-bottom:48px}
+    .product-details{border:1px solid var(--line);border-radius:16px;background:#fff;padding:0 24px}
+    .product-details>summary{cursor:pointer;list-style:none;padding:19px 0;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+    .product-details>summary::-webkit-details-marker{display:none}
+    .product-details>summary::after{content:"+";color:var(--pink);font-size:22px}
+    .product-details[open]>summary::after{content:"−"}
+    .product-details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:26px}
+    .product-details .section-intro{margin-top:20px}
+    .product-details .section-intro h2{font-size:clamp(27px,3.4vw,42px)}
+    .product-details .release-help:last-child{margin-bottom:24px}
+    .guide-list{padding-left:22px;color:var(--ink2);font-size:14px;line-height:1.9}
+    .guide-list li{margin-bottom:8px}
+    .guide-fold{border-top:1px solid var(--line);padding:16px 0;font-size:14px;line-height:1.8}
+    .guide-fold summary{cursor:pointer;font-weight:700;color:var(--ink)}
+    @media(max-width:600px){.platform-picker{max-width:none}.product-picker{margin-inline:-2px}.product-details{padding:0 15px}html.catalog-ready .selected-release{padding-bottom:30px}}
+</style>
 </head>
 <body>
   <div class="nav-wrap">
     <header class="nav shell">
       <a class="logo" href="#home" aria-label="MANDOO STUDIO 홈">
         <span class="logo-icon" aria-hidden="true">🥟</span>
-        <span class="logo-type"><strong>mandoo<b>.</b></strong><small>THE SHORTCUT STUDIO</small></span>
+        <span class="logo-type"><strong>mandoo<b>.</b></strong><small>THE LITTLE TOOL STUDIO</small></span>
       </a>
       <nav class="nav-links" aria-label="페이지 탐색">
-        <a href="#shortcuts">SHORTCUTS</a>
+        <a href="#shortcuts">PRODUCTS</a>
         <a href="#how">HOW IT WORKS</a>
         <a href="#about">ABOUT</a>
       </nav>
@@ -257,12 +284,12 @@
             <span class="line">좋아하는 건</span>
             <span class="line"><em>오래.</em></span>
           </h1>
-          <p class="hero-description">몇 번 더 눌러야 하는 순간들을 조금 가볍게. 만두양이 직접 만들고 다듬는, 일상에 꼭 맞는 iPhone 단축어.</p>
+          <p class="hero-description">몇 번 더 눌러야 하는 순간들을 조금 가볍게. 만두양이 직접 만들고 다듬는, 일상에 꼭 맞는 iOS·Android 도구.</p>
           <div class="hero-buttons">
-            <a class="primary-btn" href="#shortcuts">단축어 살펴보기 <span aria-hidden="true">→</span></a>
+            <a class="primary-btn" href="#shortcuts">제품 살펴보기 <span aria-hidden="true">→</span></a>
             <a class="ghost-btn" href="#about">만든 사람 소개 <span aria-hidden="true">→</span></a>
           </div>
-          <div class="hero-meta"><span>IOS SHORTCUTS</span><span class="slash">/</span><span>MADE WITH INTENTION</span><span class="slash">/</span><span>🥟 @mandooxanx</span></div>
+          <div class="hero-meta"><span>IOS & ANDROID</span><span class="slash">/</span><span>MADE WITH INTENTION</span><span class="slash">/</span><span>🥟 @mandooxanx</span></div>
         </div>
         <div class="hero-art" aria-label="YouTube 다운로드, 음성 파일, 썸네일을 표현한 장식 일러스트">
           <span class="art-label" aria-hidden="true">YOUR LITTLE TOOLKIT</span>
@@ -283,7 +310,7 @@
     <div class="ticker" aria-hidden="true">
       <div class="ticker-in shell">
         <span class="ticker-item"><span class="pink">/</span> LESS TAPS, MORE LIFE</span>
-        <span class="ticker-item"><span class="pink">/</span> MADE FOR IPHONE</span>
+        <span class="ticker-item"><span class="pink">/</span> MADE FOR IOS & ANDROID</span>
         <span class="ticker-item"><span class="pink">/</span> BUILT BY MANDOOYANG</span>
       </div>
     </div>
@@ -296,7 +323,11 @@
         </div>
         <p>영상 저장부터 일상의 반복 작업까지. 기능은 알차게, 사용법은 간단하게. 마음에 드는 도구를 골라보세요.</p>
       </div>
-      <div class="collection-top">
+      <div class="platform-picker" id="platform-picker" role="tablist" aria-label="운영체제 선택">
+<button type="button" role="tab" id="tab-ios" aria-controls="collection-grid" aria-selected="true">iOS</button>
+<button type="button" role="tab" id="tab-android" aria-controls="collection-grid" aria-selected="false" tabindex="-1">Android</button></div>
+<div class="product-picker" id="product-picker" role="tablist" aria-label="제품 선택"></div>
+<div class="collection-top">
         <span id="collection-count" class="counter">THE TOOLKIT / 003</span>
         <span class="small-note">앱마다 자기만의 컬러를 입혔어요.</span>
       </div>
@@ -383,15 +414,29 @@
 <div class="release-row"><h4>진행 화면과 오류 안내</h4><p>MDX Console UI, 실제 저장 결과 및 오류 제보 정보 복사 기능을 제공합니다.</p></div>
 <div class="release-row"><h4>업데이트 확인</h4><p>새 작업 전에 최신 버전을 확인합니다. 새 버전은 사용자 승인 후 설치하며 자동 교체하지 않습니다.</p></div></div></div>
 <div class="release-help"><h3>설치 및 사용 방법</h3><p>iPhone에 a-Shell mini를 설치하고 iCloud 링크에서 단축어를 추가해 주세요. 이름은 ‘틱톡 다운로드’를 유지하고 필요한 권한을 허용합니다.</p><p>TikTok 공유 메뉴 또는 단축어 직접 실행으로 링크를 전달하고 저장 종류와 날짜를 선택하세요. 다중 미디어는 원하는 항목을 고르고 처리 중 a-Shell mini를 강제 종료하지 마세요. 완료 후 사진 앱의 최근 저장된 항목 또는 기록 날짜를 확인하세요.</p><p class="release-note">제작자 기기 RC4.004 핵심 기능 체크리스트를 기준으로 공개합니다. 로그인 전용 콘텐츠와 LIVE는 지원하지 않습니다. 제공 화질 및 접근 가능 여부는 콘텐츠에 따라 달라지며 업로드 원본을 보장하지 않습니다. 저장 권한이 있는 콘텐츠에만 사용해 주세요. 기기별 신규 설치 및 향후 업데이트 알림은 추가 확인이 필요합니다.</p><div class="hero-buttons"><a class="primary-btn" href="https://www.icloud.com/shortcuts/d73047beab2e4f17aef86506f4ad3910" target="_blank" rel="noopener noreferrer">v1.0.0 설치하기 ↗</a><a class="ghost-btn" href="https://app.notion.com/p/42e672d9690b81f692bbd6899e688341" target="_blank" rel="noopener noreferrer">Notion 상세 안내 ↗</a></div></div></section>
+<section class="section shell" id="android-youtube-release" aria-labelledby="android-youtube-title">
+<div class="section-intro"><div><div class="eyebrow">NEW RELEASE / ANDROID / 2026.12.06</div><h2 id="android-youtube-title">유튜브 다운로드<br>v1.0.0</h2></div><p>명령어 없이 설치하고, 공유 한 번으로. 원하는 화질의 영상과 음원을 기본 폴더에 저장하세요.</p></div>
+<div class="release-help"><div class="eyebrow">01 / GET STARTED</div><h3>처음 설치하기</h3><p>필수 앱은 Google Play판 Termux 1개입니다. Chrome에서 설치 페이지를 열어 주세요. PC, 루팅, 명령어 입력, 별도 Termux:API 앱은 필요하지 않습니다.</p><ol class="guide-list"><li><a class="tool-link" href="https://play.google.com/store/apps/details?id=com.termux">Google Play에서 Termux 설치</a> 후 한 번 열어 초기 설정을 마칩니다. 검은 화면과 영어 글자는 정상입니다. 입력하지 말고 Chrome으로 돌아오세요.</li><li>공식 설치 페이지에서 동의 체크박스를 선택한 뒤 ‘제품 추가하기’를 누릅니다.</li><li>파일 선택 화면 왼쪽 위 ☰ 메뉴에서 Termux를 선택합니다. 최상위 폴더에서 ‘이 폴더 사용’ → ‘허용’을 누르세요. Download 또는 bin 폴더를 고르지 마세요.</li><li>제품 등록 완료 후 ‘설치 실행하기’를 누르고 공유 대상에서 Termux를 선택합니다.</li><li>자동 설치 중에는 영어 로그를 읽거나 입력할 필요가 없습니다. 앱을 강제 종료하지 말고 ‘설치 완료!’ 또는 완료 알림을 확인하세요. 처음 설치는 네트워크에 따라 시간이 걸립니다.</li></ol><div class="hero-buttons"><a class="primary-btn" href="./android/youtube/">Android v1.0.0 설치하기 ↗</a><a class="ghost-btn" href="https://app.notion.com/p/42e672d9690b81809210f8419ee1aed7">Notion 상세 설명서 ↗</a></div></div>
+<div class="release-panel"><div class="release-col"><div class="eyebrow">02 / FEATURES</div><h3>무엇을 저장할 수 있나요?</h3><div class="release-row"><h4>영상 및 Shorts</h4><p>일반 영상과 Shorts, 영상 + JPG 썸네일, 썸네일 단독 저장.</p></div><div class="release-row"><h4>음원</h4><p>M4A(AAC) 또는 MP3를 선택할 수 있습니다. 필요한 음원 변환만 수행합니다.</p></div><div class="release-row"><h4>최고화질 및 원본 보존</h4><p>최고화질 또는 2160p·1440p·1080p·720p·480p 이하에서 가장 높은 후보를 선택합니다. MP4·WebM·MKV 지원, 영상과 영상 내 음원은 재인코딩하지 않습니다. 실제 확보되는 소스의 해상도·FPS·HDR·코덱을 보존합니다.</p></div><div class="release-row"><h4>편의 기능</h4><p>항상 최고화질·항상 날짜, 설정 초기화, 원본 게시 날짜, 직접 입력 및 클립보드, 진행 알림과 완료 후 영상 복귀.</p></div></div>
+<div class="release-col"><div class="eyebrow">03 / HOW TO USE</div><h3>다운로드는 이렇게</h3><ol class="guide-list"><li>YouTube에서 영상 또는 Shorts의 공유를 누르고 Termux를 선택합니다. 없으면 더보기를 확인하세요.</li><li>영상·영상 + 썸네일·음원·썸네일 중 원하는 항목을 고릅니다.</li><li>화질과 날짜를 선택합니다. 항상 설정을 선택하면 다음부터 해당 메뉴가 생략됩니다.</li><li>최초 저장 시 내장 저장공간에서 영상은 Movies, 썸네일은 Pictures, 음원은 Music 폴더 자체를 선택하고 ‘이 폴더 사용’과 허용을 누릅니다. 새 폴더를 만들지 않습니다.</li><li>‘파일 저장 완료!’를 확인하고 갤러리 또는 내 파일을 열어 보세요.</li></ol><div class="release-row"><h4>어디에 저장되나요?</h4><p>Movies / 영상·Shorts<br>Pictures / 썸네일<br>Music / M4A·MP3</p></div></div></div>
+<div class="release-help"><div class="eyebrow">04 / HELP DESK</div><h3>처음이라면 이 부분도 확인하세요.</h3>
+<details class="guide-fold"><summary>Termux가 공유 목록에 없어요.</summary><p>Google Play판 Termux를 설치하고 한 번 직접 열어 초기 설정을 마쳤는지 확인하세요. 공유 대상의 더보기 메뉴도 확인해 주세요.</p></details>
+<details class="guide-fold"><summary>설치 화면에서 폴더를 어디로 선택해야 하나요?</summary><p>제품을 추가할 때는 Termux 최상위 폴더입니다. 다운로드할 때는 내장 저장공간의 Movies·Pictures·Music입니다. 설치와 저장 권한은 서로 다릅니다. 전체 파일 권한을 승인할 필요는 없습니다.</p></details>
+<details class="guide-fold"><summary>영어가 뜨거나 화면이 멈춘 것 같아요.</summary><p>자동 설치 및 처리 중 영어 로그가 표시될 수 있습니다. 직접 입력하지 말고 완료 안내를 확인하세요. 실패하면 설치 페이지에서 다시 시도하고 반복될 경우 오류 화면을 제보해 주세요.</p></details>
+<details class="guide-fold"><summary>저장한 영상이 갤러리에 없어요.</summary><p>내 파일의 Movies 또는 Pictures를 먼저 확인하세요. 원본 게시일을 선택했다면 과거 날짜에 정렬될 수 있으며, 기기별 MKV·WebM 등 지원 범위가 다릅니다. 음원은 Music에 저장됩니다.</p></details>
+<details class="guide-fold"><summary>항상 설정을 바꾸거나 공유 없이 실행하고 싶어요.</summary><p>지원하는 기기에서는 홈 화면의 Termux 바로가기 위젯을 추가해 유튜브 다운로드를 선택합니다. 직접 실행 메뉴에서 항상 설정 초기화, 복사한 링크, 직접 입력을 사용할 수 있습니다. 설정 초기화는 저장 파일을 지우지 않습니다.</p></details>
+<details class="guide-fold"><summary>업데이트는 어떻게 하나요?</summary><p>실행할 때 최신 버전을 확인합니다. 업데이트하기를 누르면 공식 설치 페이지가 열립니다. 02 제품 추가와 03 설치 실행을 다시 진행하면 됩니다. Termux 삭제는 필요 없습니다. 설치 후 기존 영상 링크를 다시 공유하세요. 나중에를 누르면 기존 버전으로 사용할 수 있습니다.</p></details>
+<details class="guide-fold"><summary>화질이나 다운로드 오류를 제보하고 싶어요.</summary><p>영상 링크, 완료 화면의 탐색 화질과 실제 저장 해상도, 기기명 및 Android 버전을 알려 주세요. 개인정보와 인증정보는 가려 주세요. <a class="tool-link" href="https://spin-spin.com/mandooxanx">SpinSpin</a> 또는 <a class="tool-link" href="https://x.com/mandooxanx">X</a>로 제보할 수 있습니다.</p></details>
+<p class="release-note">제작자 Galaxy S23 Ultra에서 4K 60fps 영상·썸네일·M4A·MP3·Shorts 저장 및 업데이트 안내를 확인했습니다. 완전 신규 설치, 모든 기기 호환성, 배포자 전자서명 검증은 아직 완료되지 않았습니다. 제공되는 화질은 영상과 네트워크에 따라 달라지며 업로드 원본을 보장하지 않습니다. 저장 권한이 있는 콘텐츠에 이용하세요.</p></div></section>
     <div class="how" id="how">
       <section class="section shell" aria-labelledby="how-title">
         <div class="section-intro">
           <div><div class="eyebrow">02 / HOW IT WORKS</div><h2 id="how-title">복잡하게 생각할<br>필요 없어요.</h2></div>
-          <p>처음 사용하는 단축어라도 괜찮아요. 설치에 필요한 내용은 각 안내 페이지에 정리해 두었습니다.</p>
+          <p>처음 사용하는 도구라도 괜찮아요. 설치에 필요한 내용은 각 안내 페이지에 정리해 두었습니다.</p>
         </div>
         <div class="steps">
-          <div class="step"><span class="step-num">01.</span><h3>마음에 드는 도구 고르기</h3><p>목록에서 필요한 단축어를 찾고, 기능과 준비물을 살펴보세요.</p></div>
-          <div class="step"><span class="step-num">02.</span><h3>설치 안내 따라가기</h3><p>개별 페이지의 iCloud 공유 링크와 설치 조건을 확인해 추가하세요.</p></div>
+          <div class="step"><span class="step-num">01.</span><h3>마음에 드는 도구 고르기</h3><p>사용 중인 OS와 필요한 제품을 선택하고, 기능과 준비물을 살펴보세요.</p></div>
+          <div class="step"><span class="step-num">02.</span><h3>설치 안내 따라가기</h3><p>iOS는 iCloud 단축어, Android는 웹 설치 안내를 따라 추가하세요.</p></div>
           <div class="step"><span class="step-num">03.</span><h3>일상을 조금 더 가볍게</h3><p>사용 방법에 따라 실행하면 끝. 새 버전 소식도 같은 페이지에서 확인할 수 있어요.</p></div>
         </div>
       </section>
@@ -402,7 +447,7 @@
         <div class="about-left">
           <div class="eyebrow">03 / BEHIND THE TOOLS</div>
           <h2 id="about-title">만드는 사람,<br>만두양입니다.</h2>
-          <p>반복되는 건 줄이고, 내가 좋아하는 데 쓸 시간은 늘리고 싶어서 시작했어요. 내가 먼저 쓰고, 고쳐 쓰고, 괜찮아지면 나누는 iPhone 단축어 스튜디오.</p>
+          <p>반복되는 건 줄이고, 내가 좋아하는 데 쓸 시간은 늘리고 싶어서 시작했어요. 내가 먼저 쓰고, 고쳐 쓰고, 괜찮아지면 나누는 iOS·Android 도구 스튜디오.</p>
           <div class="about-links">
             <a href="https://x.com/mandooxanx?s=11" target="_blank" rel="noopener noreferrer">X / Twitter ↗</a>
             <a href="https://spin-spin.com/mandooxanx?v=1795137663775" target="_blank" rel="noopener noreferrer">SpinSpin ↗</a>
@@ -417,14 +462,14 @@
   <footer class="footer shell">
     <div class="footer-line"></div>
     <div class="footer-inner">
-      <div><div class="footer-title">mandoo<span>.</span> 🥟</div><div class="footer-meta">@mandooxanx / Independent Shortcuts Studio</div></div>
+      <div><div class="footer-title">mandoo<span>.</span> 🥟</div><div class="footer-meta">@mandooxanx / Independent Tools Studio</div></div>
       <nav class="footer-links" aria-label="외부 링크">
         <a href="https://candy-acapella-626.notion.site/41e672d9690b8106a774cee4245980b3" target="_blank" rel="noopener noreferrer">NOTION</a>
         <a href="https://x.com/mandooxanx?s=11" target="_blank" rel="noopener noreferrer">X</a>
         <a href="https://spin-spin.com/mandooxanx?v=1795137663775" target="_blank" rel="noopener noreferrer">SPINSPIN</a>
       </nav>
     </div>
-    <div class="footer-final"><span>© 2026 MANDOOYANG. MADE FOR THE LITTLE EVERYDAY THINGS.</span><span>iOS Shortcuts are independently developed. Respect content rights and platform terms.</span></div>
+    <div class="footer-final"><span>© 2026 MANDOOYANG. MADE FOR THE LITTLE EVERYDAY THINGS.</span><span>iOS & Android tools are independently developed. Respect content rights and platform terms.</span></div>
   </footer>
 
   <template id="shortcut-template">
@@ -533,56 +578,90 @@
         aside.append(tag,center,end);
         return aside;
       }
+
+      // Keep the three original fallback cards and all existing release notes.
+      const fallbackCards=Array.from(catalog.querySelectorAll('.tool-card'));
+      const fallbackIds=['youtube_downloader','instagram_downloader','tiktok_downloader'];
+      entries=fallbackCards.map(function(card,i){return{id:fallbackIds[i],data:{name:card.querySelector('.tool-title').textContent},fallback:card};});
+      const platforms=document.getElementById('platform-picker');
+      const products=document.getElementById('product-picker');
+      const releases=Array.from(document.querySelectorAll('section[id$="-release"]'));
+      const known={youtube_downloader:'youtube-release',instagram_downloader:'instagram-release',tiktok_downloader:'tiktok-release',android_youtube_downloader:'android-youtube-release'};
+      const names={youtube_downloader:'YouTube',instagram_downloader:'Instagram',tiktok_downloader:'TikTok',threads_downloader:'Threads',android_youtube_downloader:'YouTube',android_instagram_downloader:'Instagram',android_tiktok_downloader:'TikTok',android_threads_downloader:'Threads'};
+      let os='ios', selected='youtube_downloader';
+      let androidVersion='1.0.0';
+      releases.forEach(function(section){
+        section.classList.add('selected-release');
+        const d=document.createElement('details');d.className='product-details';
+        const summary=document.createElement('summary');summary.textContent='지원 기능 · 설치 및 사용 방법 · 업데이트 안내';
+        d.append(summary);while(section.firstChild)d.appendChild(section.firstChild);section.appendChild(d);
+      });
+      function platformItems(){
+        if(os==='ios')return entries.concat(entries.some(x=>x.id.includes('threads'))?[]:[{id:'threads_downloader',data:{name:'스레드 미디어 다운로드'},upcoming:true}]);
+        return [{id:'android_youtube_downloader',data:{name:'유튜브 다운로드'},android:true}].concat(['instagram','tiktok','threads'].map(x=>({id:'android_'+x+'_downloader',data:{name:names['android_'+x+'_downloader']},upcoming:true})));
+      }
+      function androidCard(){
+        const c=template.content.firstElementChild.cloneNode(true);
+        c.style.setProperty('--service','#f03b4c');
+        c.querySelector('.tool-id').textContent='NO. 001 / ANDROID';
+        c.querySelector('.tool-status').textContent='배포 중';c.querySelector('.tool-status').classList.add('live');
+        c.querySelector('.tool-label').textContent='YOUTUBE / ANDROID';
+        c.querySelector('.tool-title').textContent='유튜브 다운로드';
+        c.querySelector('.tool-desc').textContent='영상·Shorts·음원·썸네일. 최고화질 원본 스트림 보존, 기본 폴더 저장, 항상 설정과 업데이트 확인까지.';
+        c.querySelector('.tool-spec').textContent='MP4 · MKV · WEBM · M4A · MP3 · JPG · v'+androidVersion;
+        c.querySelector('.tool-emoji').classList.add('youtube');
+        const d=c.querySelector('.tool-link');d.href='#android-youtube-release';d.removeAttribute('target');d.textContent='상세 설치 및 사용 안내 ↗';
+        const b=document.createElement('a');b.className='install-link';b.href='./android/youtube/';b.textContent='Android 설치 ↗';c.querySelector('.tool-bottom').appendChild(b);
+        return c;
+      }
+      function comingProduct(item){
+        const c=comingCard();c.querySelector('.coming-title').textContent=names[item.id]||item.data.name;
+        c.querySelector('.coming-sub').textContent=(os==='ios'?'iOS':'Android')+'용 제품을 아직 공개하지 않았어요.';
+        c.querySelector('.coming-end').textContent='COMING SOON';return c;
+      }
+      function openDetails(id,scroll){
+        const section=document.getElementById(id);if(!section)return;
+        section.hidden=false;section.querySelector('details').open=true;
+        if(scroll)section.scrollIntoView({block:'start'});
+      }
       function render(){
-        const query=search.value.trim().toLowerCase();
-        const filtered=entries.filter(function(item){
-          const look=meta(item.id,item.data);
-          const matchCategory=activeFilter==='전체'||look.category===activeFilter;
-          const text=[item.id,item.data.name,look.label,look.category].join(' ').toLowerCase();
-          return matchCategory && (!query||text.includes(query));
-        });
-        const frag=document.createDocumentFragment();
-        if(filtered.length===0){
-          const empty=document.createElement('p');empty.className='catalog-empty';empty.textContent='조건에 맞는 단축어가 없어요. 다른 검색어로 찾아보세요.';frag.append(empty);
-        } else {
-          filtered.forEach(function(item){frag.appendChild(createCard(item,entries.indexOf(item)));});
-          if(entries.length<=3 && !query && activeFilter==='전체') frag.appendChild(comingCard());
-        }
-        catalog.replaceChildren(frag);
+        const items=platformItems();
+        if(!items.some(x=>x.id===selected))selected=items[0].id;
+        const item=items.find(x=>x.id===selected);
+        platforms.querySelectorAll('button').forEach(b=>{const yes=b.id==='tab-'+os;b.setAttribute('aria-selected',String(yes));b.tabIndex=yes?0:-1;});
+        products.replaceChildren(...items.map(function(p){
+          const b=document.createElement('button');b.type='button';b.id='product-'+p.id;b.setAttribute('role','tab');b.setAttribute('aria-controls','collection-grid');b.setAttribute('aria-selected',String(p.id===selected));b.tabIndex=p.id===selected?0:-1;b.textContent=names[p.id]||p.data.name;b.onclick=function(){selected=p.id;render();document.getElementById('product-'+p.id).focus();};return b;
+        }));
+        let card=item.upcoming?comingProduct(item):item.android?androidCard():item.fallback?item.fallback.cloneNode(true):createCard(item,entries.indexOf(item));
+        if(known[item.id]&&!item.android){const d=card.querySelector('.tool-link');d.href='#'+known[item.id];d.removeAttribute('target');d.textContent='상세 기능 및 설치 안내 ↗';}
+        catalog.replaceChildren(card);catalog.setAttribute('role','tabpanel');catalog.setAttribute('aria-labelledby','product-'+selected);
+        releases.forEach(section=>{section.hidden=section.id!==known[selected];if(section.hidden)section.querySelector('details').open=false;});
+        document.getElementById('collection-count').textContent=(os==='ios'?'IOS':'ANDROID')+' / '+String(items.filter(x=>!x.upcoming).length).padStart(3,'0');
       }
-      function setupFilters(){
-        if(entries.length<4)return;
-        controls.classList.add('is-visible');
-        const categories=['전체'].concat(Array.from(new Set(entries.map(function(item){return meta(item.id,item.data).category;}))));
-        categories.forEach(function(name){
-          const button=document.createElement('button');
-          button.type='button';button.className='filter';button.textContent=name;
-          button.classList.toggle('active',name===activeFilter);
-          button.setAttribute('aria-pressed',String(name===activeFilter));
-          button.addEventListener('click',function(){
-            activeFilter=name;
-            filterBox.querySelectorAll('button').forEach(function(b){
-              const selected=b.textContent===name;
-              b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));
-            });
-            render();
-          });
-          filterBox.appendChild(button);
-        });
-        search.addEventListener('input',render);
+      function choosePlatform(next){os=next;selected=next==='android'?'android_youtube_downloader':(entries[0]||{}).id||'youtube_downloader';render();}
+      platforms.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>choosePlatform(b.id.slice(4))));
+      [platforms,products].forEach(list=>list.addEventListener('keydown',e=>{
+        if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+        const tabs=Array.from(list.querySelectorAll('[role=tab]'));const i=tabs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();
+        const j=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+        const id=tabs[j].id;tabs[j].click();document.getElementById(id)?.focus();
+      }));
+      function syncHash(scroll){
+        const h=location.hash.slice(1);const match=Object.keys(known).find(k=>known[k]===h);
+        if(match){os=match.startsWith('android_')?'android':'ios';selected=match;render();openDetails(h,scroll);}
       }
-      fetch('./updates.json',{cache:'no-store'})
-        .then(function(res){if(!res.ok)throw Error('Manifest not available');return res.json();})
-        .then(function(data){
-          if(!data||data.schema!==1||!data.shortcuts||typeof data.shortcuts!=='object')throw Error('Invalid manifest');
-          entries=Object.entries(data.shortcuts).filter(function(row){
-            return row[1] && typeof row[1]==='object';
-          }).map(function(row){return{id:row[0],data:row[1]};});
-          if(!entries.length)throw Error('Empty collection');
-          document.getElementById('collection-count').textContent='THE TOOLKIT / '+String(entries.length).padStart(3,'0');
-          setupFilters();render();
-        })
-        .catch(function(){ /* Keep visible, accurate pre-release fallback content. */ });
+      catalog.addEventListener('click',function(e){const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href').slice(1);if(known[selected]===id){e.preventDefault();if(location.hash!=='#'+id)history.pushState(null,'','#'+id);openDetails(id,true);}});
+      window.addEventListener('hashchange',()=>syncHash(true));
+      document.documentElement.classList.add('catalog-ready');
+      render();syncHash(false);
+      fetch('./updates.json',{cache:'no-store'}).then(res=>{if(!res.ok)throw Error('Manifest');return res.json();}).then(data=>{
+        if(data?.schema!==1||!data.shortcuts||typeof data.shortcuts!=='object')return;
+        const next=Object.entries(data.shortcuts).filter(row=>row[1]&&typeof row[1]==='object').map(row=>({id:row[0],data:row[1]}));
+        if(next.length){entries=next;render();syncHash(false);}
+      }).catch(()=>{});
+      fetch('./android/youtube/updates.json',{cache:'no-store'}).then(res=>res.ok?res.json():null).then(data=>{
+        if(data?.schema===1&&data.platform==='android'&&data.product==='youtube_downloader'&&data.channel==='stable'&&data.install_url==='https://min5ol.github.io/mandooxanx/android/youtube/'&&/^\d+\.\d+\.\d+$/.test(data.version)){androidVersion=data.version;if(os==='android')render();}
+      }).catch(()=>{});
     })();
   </script>
 </body>
