@@ -2,10 +2,10 @@
   "schema": 1,
   "product": "youtube_downloader",
   "platform": "android",
-  "channel": "preview",
+  "channel": "stable",
   "version": "1.0.0",
   "version_code": 1000000,
-  "revision": 2,
-  "build": "rc.002",
+  "revision": 3,
+  "build": "release",
   "install_url": "https://min5ol.github.io/mandooxanx/android/youtube/"
 }
