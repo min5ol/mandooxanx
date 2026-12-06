@@ -1,4 +1,38 @@
-# 🥟 만두양의 단축어 스튜디오
+# 🥟 MANDOO STUDIO · 만두양의 도구들
+
+> **Android 유튜브 다운로드 v1.0.0 (2026-12-06)** · 첫 정식 배포. 일반 영상·Shorts·음원·썸네일, 최고화질 원본 스트림 저장. [설치하기](https://min5ol.github.io/mandooxanx/android/youtube/) · [Notion 상세 설명서](https://app.notion.com/p/42e672d9690b81809210f8419ee1aed7).
+
+| OS | 제품 | 버전 |
+| --- | --- | --- |
+| iOS | YouTube Downloader | 1.1.0 |
+| iOS | 인스타 미디어 다운로드 | 1.1.2 |
+| iOS | 틱톡 다운로드 | 1.0.0 |
+| Android | 유튜브 다운로드 | 1.0.0 |
+
+[공식 홈페이지](https://min5ol.github.io/mandooxanx/) · [Notion 통합 배포 허브](https://candy-acapella-626.notion.site/41e672d9690b8106a774cee4245980b3)
+
+## Android · 유튜브 다운로드 v1.0.0
+
+- 일반 영상 및 Shorts, 영상과 썸네일 동시 저장, 썸네일 단독 저장, M4A·MP3 음원 저장.
+- 선택한 화질 범위 내 최고 품질 우선. MP4·WebM·MKV 지원, 영상 및 영상 내 음원 재인코딩 없음. 음원 단독 출력은 선택한 형식에 필요한 변환만 수행.
+- 원본 게시 날짜 또는 다운로드 날짜, 항상 최고화질·항상 날짜, 설정 초기화.
+- 공유 시트 및 직접 실행, MDX Console UI, 진행·완료 알림, SAF 저장 및 SHA-256 파일 검증.
+- 영상은 Movies, 썸네일은 Pictures, 음원은 Music 기본 폴더 저장.
+- 실행 시 Android 전용 업데이트 조회. 새 버전은 사용자 승인 후 공식 설치 페이지에서 추가.
+
+### 처음 설치하기
+
+1. Google Play판 [Termux](https://play.google.com/store/apps/details?id=com.termux)를 설치하고 한 번 열어 초기 설정을 완료합니다.
+2. Chrome에서 [공식 설치 페이지](https://min5ol.github.io/mandooxanx/android/youtube/)를 열어 동의 체크박스 선택 → 제품 추가하기를 누릅니다.
+3. 파일 선택 화면 왼쪽 메뉴에서 Termux 최상위 폴더를 선택하고 '이 폴더 사용' 및 허용을 누릅니다.
+4. 제품 등록 완료 → 설치 실행하기 → 공유 대상 Termux 선택. 자동 설치 중에는 영어 로그를 읽거나 명령어를 입력할 필요가 없습니다. 설치 완료 안내 또는 알림을 확인하세요.
+5. YouTube 공유 메뉴에서 Termux를 선택하고 저장 옵션을 고릅니다. 처음 저장할 때만 Movies·Pictures·Music 중 필요한 기본 폴더를 승인합니다. 새 폴더를 만들 필요는 없습니다.
+
+기존 설치자는 앱을 삭제하지 않고 같은 설치 페이지에서 제품 추가 및 설치 실행을 다시 진행할 수 있습니다. 자세한 안내 및 FAQ는 [Notion Android 설명서](https://app.notion.com/p/42e672d9690b81809210f8419ee1aed7)를 참조하세요.
+
+제작자 Galaxy S23 Ultra에서 4K 60fps 영상·썸네일, M4A·MP3, Shorts, 업데이트 안내를 확인했습니다. 완전 신규 기기 설치, 모든 Android 기기 호환성, 배포자 전자서명 검증은 아직 완료되지 않았습니다. HTTPS와 SHA-256 검사로 파일 무결성을 확인하며, 제공되는 소스는 콘텐츠에 따라 다릅니다. 저장 권한이 있는 콘텐츠에 이용해 주세요.
+
+## iOS · 단축어 배포 및 변경 내역
 
 > **틱톡 다운로드 v1.0.0 (2026-12-06):** 영상·커버·사진·스토리·프로필 사진 저장, 고화질 후보 비교, 미리보기 및 사진 앱 직접 저장을 지원합니다. [최신 설치](https://www.icloud.com/shortcuts/d73047beab2e4f17aef86506f4ad3910) · [상세 안내](https://app.notion.com/p/42e672d9690b81f692bbd6899e688341).
 
@@ -13,7 +47,7 @@
 > **YouTube Downloader v1.1.0 (2026-11-27):** 항상 설정, 해당 영상 복귀, 사진 앱 직접 저장, 품질 보존과 새로운 실행 화면을 추가했습니다. [최신 설치](https://www.icloud.com/shortcuts/219734a165a443178ef31e03231f791c) · [상세 안내](https://app.notion.com/p/41e672d9690b812a9658e32d6458de5a).
 
 
-만두양(`@mandooxanx`)의 iOS 단축어 배포·업데이트 서비스입니다.
+만두양(`@mandooxanx`)의 iOS·Android 제품 배포 및 업데이트 서비스입니다.
 
 - **배포 허브 (Notion)**: https://candy-acapella-626.notion.site/41e672d9690b8106a774cee4245980b3
 - **YouTube Downloader 안내**: https://app.notion.com/p/41e672d9690b812a9658e32d6458de5a
@@ -22,7 +56,7 @@
 - **업데이트 JSON**: https://min5ol.github.io/mandooxanx/updates.json
 - **업데이트 서비스 안내**: https://min5ol.github.io/mandooxanx/
 
-## YouTube Downloader · 유튜브 다운로드 v1.1.0
+## iOS · YouTube Downloader v1.1.0
 
 > 더 적게 누르고, 더 많이 즐기기.
 
@@ -58,7 +92,7 @@ YouTube 영상의 공유 메뉴에서 유튜브 다운로드를 선택하거나,
 
 오류 제보: [SpinSpin](https://spin-spin.com/mandooxanx?v=1795137663775) · [X](https://x.com/mandooxanx). 이용 및 저장 권한이 있는 콘텐츠에 사용해 주세요.
 
-## 인스타 미디어 다운로드 v1.1.2
+## iOS · 인스타 미디어 다운로드 v1.1.2
 
 > 게시물부터 스토리까지, 필요한 미디어만.
 
@@ -109,7 +143,7 @@ Instagram 공유 메뉴에서 실행하거나 단축어 앱에서 복사한 링�
 
 오류 제보: [SpinSpin](https://spin-spin.com/mandooxanx) · [X](https://x.com/mandooxanx).
 
-## 틱톡 다운로드 v1.0.0
+## iOS · 틱톡 다운로드 v1.0.0
 
 > 좋아하는 순간을, 더 선명하게.
 
@@ -141,7 +175,9 @@ iPhone에 a-Shell mini를 설치하고 단축어를 추가하세요. 이름은 �
 | 파일 | 역할 |
 | --- | --- |
 | `docs/updates.json` | 단축어별 최신 공개 버전, 실제 설치 링크, 변경 내역 |
-| `docs/index.html` | 제품 목록 및 상세 안내, Notion 배포 허브 연결 |
+| `docs/index.html` | iOS·Android 및 제품별 탭, 상세 안내, Notion 연결 |
+| `docs/android/youtube/index.html` | Android 공식 설치 페이지 및 내장 제품 패키지 |
+| `docs/android/youtube/updates.json` | Android 전용 최신 버전 정보 |
 | `scripts/validate_manifest.py` | JSON 형식, 버전 코드, iCloud URL을 배포 전 검사 |
 | `.github/workflows/publish-pages.yml` | PR에서 JSON 검사, main 병합 뒤 GitHub Pages 자동 배포 |
 
@@ -153,7 +189,7 @@ GitHub Pages 배포는 Actions 워크플로를 사용합니다. `main`에 병합
 
 배포가 활성화되지 않았다면 [Settings → Pages](https://github.com/min5ol/mandooxanx/settings/pages)에서 **Build and deployment → Source: GitHub Actions**를 선택한 다음 Actions의 **Validate and publish MANDOO Update**를 다시 실행합니다. Pages 활성화 자체는 코드 검증과 별개입니다.
 
-## 새 버전 배포하기
+## iOS 새 버전 배포하기
 
 1. Apple 단축어에서 **새 버전의 실제 공유 링크**를 발급합니다.
 2. `docs/updates.json`에서 해당 단축어의 `status`를 `published`로 바꿉니다.
@@ -164,6 +200,10 @@ GitHub Pages 배포는 Actions 워크플로를 사용합니다. `main`에 병합
 버전 코드는 `major * 1,000,000 + minor * 1,000 + patch`를 사용합니다.
 
 예시: `1.0.0` → `1000000`, `1.0.1` → `1000001`.
+
+## Android 새 버전 배포하기
+
+검증된 Android 제품 패키지와 설치 페이지를 갱신한 뒤 `docs/android/youtube/updates.json`에서 채널 `stable`, 버전 및 코드, 빌드 `release`, 증가한 revision을 등록합니다. iOS `docs/updates.json`과 독립적으로 관리합니다. 공개 버전 비교와 실제 설치를 확인한 후 안내합니다. 다운로드 엔진과 사용자 설정은 유지하며 기존 설치 버전의 런처 해시를 이관 목록에 추가합니다.
 
 ## 보안과 사용자 경험
 
