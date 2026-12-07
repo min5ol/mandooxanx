@@ -1,0 +1,121 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# MDX_COMMON_DISPATCHER_V1 / alpha.001
+set -eu
+umask 077
+base="$HOME/mdx_studio/common/v1"
+legacy="$base/youtube-release-opener"
+backup="$HOME/bin/termux-url-opener.mdx-youtube-original.bak"
+marker='https://min5ol.github.io/mandooxanx/android/youtube/#install-youtube-v100'
+legacy_sha='f79986a8f9a4f8412523ad626607987e1495ad481ea9e3706663c9ba60989176'
+fail() { printf '%s\n' "$1" >&2; exit 1; }
+run_youtube() {
+    [ -f "$legacy" ] && [ ! -L "$legacy" ] || fail '유튜브 실행 파일이 없어요. 설치 페이지에서 다시 추가해 주세요. (CM-ENV-001)'
+    printf '%s  %s\n' "$legacy_sha" "$legacy" | sha256sum -c --status || fail '유튜브 실행 파일 검증에 실패했어요. (CM-ENV-002)'
+    exec bash "$legacy" "$@"
+}
+run_product() {
+    local key="$1" mode="$2" value="$3" root entry hash expected
+    case "$key" in instagram|tiktok) ;; *) fail '지원하지 않는 제품이에요. (CM-PRODUCT-002)' ;; esac
+    if [ "$mode" = install ]; then
+        root="$HOME/mdx_studio/mdx_installers/$key-v100"; entry="$root/mdx_install.sh"
+    else
+        root="$HOME/mdx_studio/products/mdx_$key"; entry="$root/mdx_entrypoint.sh"
+    fi
+    hash="$entry.sha256"
+    if [ ! -f "$entry" ] && [ ! -e "$hash" ]; then
+        case "$key" in instagram) printf '%s\n' '인스타 미디어 다운로드 Android는 아직 설치되어 있지 않아요. (CM-PRODUCT-001)' ;; tiktok) printf '%s\n' '틱톡 다운로드 Android는 아직 설치되어 있지 않아요. (CM-PRODUCT-001)' ;; esac
+        exit 0
+    fi
+    [ -f "$entry" ] && [ ! -L "$entry" ] && [ -f "$hash" ] && [ ! -L "$hash" ] || fail '제품 실행 파일을 확인해 주세요. (CM-ENV-004)'
+    expected=$(cat "$hash")
+    [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || fail '제품 해시 형식이 올바르지 않아요. (CM-ENV-004)'
+    printf '%s  %s\n' "$expected" "$entry" | sha256sum -c --status || fail '제품 실행 파일 검증에 실패했어요. (CM-ENV-004)'
+    case "$mode" in install) exec bash "$entry" --install ;; direct) exec bash "$entry" --mdx-direct ;; share) exec bash "$entry" --share "$value" ;; esac
+}
+install_locked() (
+    local lockdir="$HOME/mdx_studio/common/install.lockdir"
+    mkdir -p "$HOME/mdx_studio/common"
+    mkdir "$lockdir" 2>/dev/null || fail '다른 설치가 진행 중이거나 이전 설치가 중단됐어요. (CM-INSTALL-001)'
+    trap 'rmdir "$lockdir" 2>/dev/null || :' EXIT
+    # child is needed to preserve the EXIT cleanup when its launcher uses exec.
+    ( "$@" )
+)
+# The exact legacy marker must work even before Python is installed.
+if [ "$#" -eq 1 ] && [ "$1" = "$marker" ]; then install_locked run_youtube "$1"; exit $?; fi
+if [ "$#" -eq 1 ]; then
+    case "$1" in
+        'https://min5ol.github.io/mandooxanx/android/instagram/#install-instagram-v100') install_locked run_product instagram install ''; exit $? ;;
+        'https://min5ol.github.io/mandooxanx/android/tiktok/#install-tiktok-v100') install_locked run_product tiktok install ''; exit $? ;;
+    esac
+fi
+if [ "$#" -eq 2 ] && [ "$1" = '--mdx-direct' ]; then
+    case "$2" in youtube) run_youtube --mdx-direct ;; instagram|tiktok) run_product "$2" direct '' ;; *) fail '지원하지 않는 제품이에요. (CM-PRODUCT-002)' ;; esac
+fi
+if [ "$#" -eq 0 ]; then set -- --mdx-direct; fi
+if [ "$#" -eq 1 ] && [ "$1" = '--mdx-direct' ]; then run_youtube --mdx-direct; fi
+command -v python >/dev/null || fail '실행 환경을 준비해 주세요. 유튜브 설치 페이지에서 설치 실행을 눌러 주세요. (CM-ENV-003)'
+# stdout is a two-line, strictly validated routing protocol; never eval input.
+route=$(python - "$@" <<'PY'
+import re, sys
+from urllib.parse import urlsplit, parse_qs
+HOSTS = {
+    'youtube': {'youtube.com','www.youtube.com','m.youtube.com','music.youtube.com','youtu.be','www.youtu.be'},
+    'instagram': {'instagram.com','www.instagram.com','m.instagram.com','instagr.am','www.instagr.am'},
+    'tiktok': {'tiktok.com','www.tiktok.com','m.tiktok.com','vm.tiktok.com','vt.tiktok.com'},
+}
+def identify(raw):
+    try:
+        if any(ord(c)<32 or ord(c)==127 for c in raw) or '\\' in raw: return None
+        u=urlsplit(raw)
+        if u.scheme not in ('http','https') or u.username is not None or u.password is not None or u.port not in (None,443): return None
+        host=u.hostname
+        if not host or u.netloc.lower() not in (host, host+':443'): return None
+        key=next((key for key, hosts in HOSTS.items() if host in hosts),None)
+        path=u.path.strip('/').split('/')
+        if key in ('youtube','instagram') and u.scheme!='https': return None
+        if key=='youtube':
+            if host in ('youtu.be','www.youtu.be'): ids=path if len(path)==1 else []
+            elif u.path=='/watch': ids=parse_qs(u.query,keep_blank_values=True).get('v',[])
+            elif len(path)==2 and path[0] in ('shorts','live','embed'): ids=path[1:]
+            else: ids=[]
+            return key if len(ids)==1 and re.fullmatch(r'[A-Za-z0-9_-]{11}',ids[0]) else None
+        if key=='instagram':
+            if len(path)==3 and path[1] in ('p','reel','reels','tv') and path[0] not in ('share','stories'): path=path[1:]
+            p='/'+'/'.join(path)+'/'
+            ok=any(re.fullmatch(x,p) for x in (r'/(p|reel|reels|tv)/[A-Za-z0-9_-]{5,}/',r'/stories/[A-Za-z0-9._]+/\d+/',r'/stories/(?!highlights/)[A-Za-z0-9._]+/',r'/stories/highlights/\d+/',r'/(share|s)/.+/'))
+            return key if ok else None
+        if key=='tiktok':
+            if u.port is not None: return None
+            p='/'+'/'.join(path)
+            ok=(host in ('vm.tiktok.com','vt.tiktok.com') and len(path)==1 and bool(path[0])) or re.fullmatch(r'/t/[^/]+',p) or re.fullmatch(r'/@[\w.\-]+(?:/(?:video|photo|story)/\d+|/stories)?',p,re.I)
+            return key if ok else None
+        return None
+    except ValueError: return None
+def main(args):
+    if args and args[0]=='--mdx-direct':
+        if len(args)==2 and args[1] in HOSTS: return args[1], '--mdx-direct'
+        return 'invalid','-'
+    if len(args)!=1 or len(args[0])>32768: return 'invalid','-'
+    raw=args[0]
+    matches=[]
+    for url in re.findall(r'https?://[^\s<>"\x27\u201c\u201d]+',raw,re.I):
+        url=url.rstrip('.,!?;:)]}\u3002\u3001')
+        key=identify(url)
+        if key and (key,url) not in matches: matches.append((key,url))
+    if len(matches)>1: return 'ambiguous','-'
+    if matches: return matches[0]
+    return 'external','-'
+print(*main(sys.argv[1:]),sep='\n')
+PY
+) || fail '링크를 확인하지 못했어요. (CM-INPUT-001)'
+kind=${route%%$'\n'*}
+value=${route#*$'\n'}
+case "$kind" in
+    youtube) run_youtube "$value" ;;
+    instagram|tiktok) run_product "$kind" share "$value" ;;
+    external)
+        if [ -f "$backup" ] && [ ! -L "$backup" ] && ! grep -q "^# MDX_COMMON_DISPATCHER_" "$backup"; then exec bash "$backup" "$@"; fi
+        fail '지원하는 미디어 링크를 공유해 주세요. (CM-INPUT-002)' ;;
+    ambiguous) fail '공유 내용에 링크가 여러 개 있어요. 하나만 공유해 주세요. (CM-INPUT-003)' ;;
+    *) fail '실행 요청을 확인해 주세요. (CM-INPUT-001)' ;;
+esac
