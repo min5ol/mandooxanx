@@ -8,3 +8,7 @@ Development branch only. Not a stable release. Base: 924c1b5f6dff9b6500d8a2fe83b
 - Future product installers must stage their own entrypoints, preserve old working entries on failure, share the install lock, and avoid changing YouTube's dependencies. Hashes provide integrity, not publisher authentication.
 - Known limitations: Android Chrome SAF transaction behavior, cached legacy installer pages, interrupted mkdir lock recovery, dependency install concurrency across legacy share launches, clean-device setup and S23 Ultra regression tests remain release blockers. Never remove an install lock while an installer is alive.
 - Do not merge or deploy until device checks and migration hardening are complete.
+
+## ALPHA.002
+
+User device report: YouTube works; Instagram/TikTok share sessions close without visible feedback. ALPHA.001 only printed messages before exit. ALPHA.002 adds bounded native notification and sheet, then toast fallback, for missing products and dispatcher errors. Native API availability and visible presentation remain to be tested on device. Installer recognizes ALPHA.001 hash for upgrade. No routing or media engine changes.
