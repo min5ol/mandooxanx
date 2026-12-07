@@ -5,7 +5,7 @@
 | OS | 제품 | 버전 |
 | --- | --- | --- |
 | iOS | YouTube Downloader | 1.1.0 |
-| iOS | 인스타 미디어 다운로드 | 1.1.2 |
+| iOS | 인스타 미디어 다운로드 | 1.1.3 |
 | iOS | 틱톡 다운로드 | 1.0.0 |
 | Android | 유튜브 다운로드 | 1.0.0 |
 
@@ -36,11 +36,13 @@
 
 > **틱톡 다운로드 v1.0.0 (2026-12-06):** 영상·커버·사진·스토리·프로필 사진 저장, 고화질 후보 비교, 미리보기 및 사진 앱 직접 저장을 지원합니다. [최신 설치](https://www.icloud.com/shortcuts/d73047beab2e4f17aef86506f4ad3910) · [상세 안내](https://app.notion.com/p/42e672d9690b81f692bbd6899e688341).
 
-> **인스타 미디어 다운로드 v1.1.2 (2026-12-06):** 새 로그인 화면, 음악 스토리 사진·영상 선택 저장, 미디어 탐색 및 실행 환경 안정성을 개선했습니다. [최신 설치](https://www.icloud.com/shortcuts/7046f5f7a8de4dfab8efae16add90abb) · [상세 안내](https://app.notion.com/p/421672d9690b816baabace4550da76b4).
+> **인스타 미디어 다운로드 v1.1.3 (2026-12-07):** 일부 WebP 사진의 사진 앱 저장 및 호환 변환 오류를 개선했습니다. [최신 설치](https://www.icloud.com/shortcuts/b14ccb1d56be4dcc879fc9e7628ddd69) · [상세 안내](https://app.notion.com/p/421672d9690b816baabace4550da76b4).
 
-> **인스타 미디어 다운로드 v1.1.1 (2026-11-27):** 로그인 및 2차 인증 오류와 비공개 스토리 공유 링크 인식 오류를 수정했습니다. [최신 v1.1.2 설치](https://www.icloud.com/shortcuts/7046f5f7a8de4dfab8efae16add90abb) · [상세 안내](https://app.notion.com/p/421672d9690b816baabace4550da76b4).
+> **인스타 미디어 다운로드 v1.1.2 (2026-12-06):** 새 로그인 화면, 음악 스토리 사진·영상 선택 저장, 미디어 탐색 및 실행 환경 안정성을 개선했습니다. [최신 v1.1.3 설치](https://www.icloud.com/shortcuts/b14ccb1d56be4dcc879fc9e7628ddd69) · [상세 안내](https://app.notion.com/p/421672d9690b816baabace4550da76b4).
 
-> **인스타 미디어 다운로드 v1.1.0 (2026-11-27):** 로그인·로그아웃 및 2차 인증, 고화질 추출, 사진 앱 직접 저장, 미리보기와 항상 날짜 설정을 개선했습니다. [최신 v1.1.2 설치](https://www.icloud.com/shortcuts/7046f5f7a8de4dfab8efae16add90abb) · [상세 안내](https://app.notion.com/p/421672d9690b816baabace4550da76b4).
+> **인스타 미디어 다운로드 v1.1.1 (2026-11-27):** 로그인 및 2차 인증 오류와 비공개 스토리 공유 링크 인식 오류를 수정했습니다. [최신 v1.1.3 설치](https://www.icloud.com/shortcuts/b14ccb1d56be4dcc879fc9e7628ddd69) · [상세 안내](https://app.notion.com/p/421672d9690b816baabace4550da76b4).
+
+> **인스타 미디어 다운로드 v1.1.0 (2026-11-27):** 로그인·로그아웃 및 2차 인증, 고화질 추출, 사진 앱 직접 저장, 미리보기와 항상 날짜 설정을 개선했습니다. [최신 v1.1.3 설치](https://www.icloud.com/shortcuts/b14ccb1d56be4dcc879fc9e7628ddd69) · [상세 안내](https://app.notion.com/p/421672d9690b816baabace4550da76b4).
 
 > **2026-11-23 v1.0.1 업데이트:** 인스타 미디어 다운로드에 스토리 현재 항목만/전체/선택 저장, 공유 버튼 없는 계정의 아이디로 스토리 조회, 하이라이트 다중 선택, a-Shell mini 엔진 경로 오류 안내를 개선했습니다. [당시 v1.0.1 설치](https://www.icloud.com/shortcuts/397ab1e23dee447aa1a229f4bf04daef) · [인스타 사용 안내](https://app.notion.com/p/421672d9690b816baabace4550da76b4)
 
@@ -92,11 +94,11 @@ YouTube 영상의 공유 메뉴에서 유튜브 다운로드를 선택하거나,
 
 오류 제보: [SpinSpin](https://spin-spin.com/mandooxanx?v=1795137663775) · [X](https://x.com/mandooxanx). 이용 및 저장 권한이 있는 콘텐츠에 사용해 주세요.
 
-## iOS · 인스타 미디어 다운로드 v1.1.2
+## iOS · 인스타 미디어 다운로드 v1.1.3
 
 > 게시물부터 스토리까지, 필요한 미디어만.
 
-[🥟 최신 단축어 설치](https://www.icloud.com/shortcuts/7046f5f7a8de4dfab8efae16add90abb) · [Notion 사용 안내](https://app.notion.com/p/421672d9690b816baabace4550da76b4)
+[🥟 최신 단축어 설치](https://www.icloud.com/shortcuts/b14ccb1d56be4dcc879fc9e7628ddd69) · [Notion 사용 안내](https://app.notion.com/p/421672d9690b816baabace4550da76b4)
 
 ### 지원 기능
 
@@ -106,6 +108,15 @@ YouTube 영상의 공유 메뉴에서 유튜브 다운로드를 선택하거나,
 - **스토리 음악** · 음악이 포함된 사진 스토리는 제공되는 소스에 따라 원본 사진만, 음악 포함 MP4만, 사진과 영상 모두를 선택할 수 있습니다. 선택한 항목에 음악이 있을 때만 관련 메뉴를 표시하며, 사진을 확보하지 못하면 영상으로 임의 대체하지 않습니다.
 - **입력 및 날짜** · 공유 시트, 복사한 링크, 링크 직접 입력과 원본 게시일·다운로드 날짜 선택을 지원합니다.
 - **게시물 정보 및 업데이트** · 게시물 설명과 정리된 링크를 복사하고 실행 전에 최신 버전을 확인합니다. 설치는 사용자 승인 후 진행합니다.
+
+### v1.1.3 사진 저장 긴급 수정 (2026.12.07)
+
+- 일부 정적 WebP 사진이 사진 앱에 저장되지 않는 문제 개선 (IG-SAVE-FORMAT 및 관련 부분 저장 실패)
+- WebP 파일 구조 직접 검사, 프레임 수·재생 시간 판정에 따른 변환 누락 개선, 정적 이미지 무손실 PNG 변환
+- 이미지 해상도·투명도 및 지원 메타데이터 보존, 애니메이션 WebP 오변환 방지
+- 이미지 변환 실패 진단 개선, 기존 다운로드·로그인·음악 스토리·날짜 설정 기능 유지
+
+정적 WebP의 PNG 변환은 로컬에서 검증했습니다. 사용자 제보 파일의 재현 및 기기별 사진 앱 저장은 추가 확인이 필요합니다. 음악 스티커 사진 탐색, 릴스 무음, 웹 인증 반복 및 구형 기기 실행 환경 오류는 이번 수정 범위에 포함되지 않습니다.
 
 ### v1.1.2 안정성 및 기능 개선 (2026.12.06)
 
@@ -181,7 +192,7 @@ iPhone에 a-Shell mini를 설치하고 단축어를 추가하세요. 이름은 �
 | `scripts/validate_manifest.py` | JSON 형식, 버전 코드, iCloud URL을 배포 전 검사 |
 | `.github/workflows/publish-pages.yml` | PR에서 JSON 검사, main 병합 뒤 GitHub Pages 자동 배포 |
 
-> **현재 공개 버전:** YouTube Downloader **v1.1.0**, 인스타 미디어 다운로드 **v1.1.2**, 틱톡 다운로드 **v1.0.0**. 세 항목 모두 `published`로 등록되어 있습니다. 설치 환경은 iPhone + a-Shell mini이며, 기기별 최초 실행 검증은 별도로 권장합니다.
+> **현재 공개 버전:** YouTube Downloader **v1.1.0**, 인스타 미디어 다운로드 **v1.1.3**, 틱톡 다운로드 **v1.0.0**. 세 항목 모두 `published`로 등록되어 있습니다. 설치 환경은 iPhone + a-Shell mini이며, 기기별 최초 실행 검증은 별도로 권장합니다.
 
 ## 처음 설정할 때
 

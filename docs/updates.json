@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "published_at": "2026-12-06",
+  "published_at": "2026-12-07",
   "shortcuts": {
     "youtube_downloader": {
       "name": "YouTube Downloader",
@@ -20,14 +20,14 @@
     "instagram_downloader": {
       "name": "인스타 미디어 다운로드",
       "status": "published",
-      "version": "1.1.2",
-      "version_code": 1001002,
-      "install_url": "https://www.icloud.com/shortcuts/7046f5f7a8de4dfab8efae16add90abb",
+      "version": "1.1.3",
+      "version_code": 1001003,
+      "install_url": "https://www.icloud.com/shortcuts/b14ccb1d56be4dcc879fc9e7628ddd69",
       "notes": [
-        "독립 WebKit 로그인 화면 도입, 메일·문자 인증 중 앱 전환 시 화면 초기화 개선 및 인증 완료 확인",
-        "음악 포함 사진 스토리의 사진만·음악 포함 영상만·둘 다 저장, 일반 사진의 음악 오인 및 선택 메뉴 개선",
-        "미디어 조회 401·404 대응, 스토리 추출 중단 분류, 인증 세션 활용 및 후보별 오류 진단 개선",
-        "구버전 pip 조건부 복구, 엔진 파일 누락 대응, 이미지 호환 변환 및 사진 앱 저장 진단 개선"
+        "일부 정적 WebP 사진이 사진 앱에 저장되지 않는 문제 개선 (IG-SAVE-FORMAT 및 관련 부분 저장 실패)",
+        "WebP 파일 구조 직접 검사, 프레임 수·재생 시간 판정에 따른 변환 누락 개선, 정적 이미지 무손실 PNG 변환",
+        "이미지 해상도·투명도 및 지원 메타데이터 보존, 애니메이션 WebP 오변환 방지",
+        "이미지 변환 실패 진단 개선, 기존 다운로드·로그인·음악 스토리·날짜 설정 기능 유지"
       ],
       "detail_url": "https://app.notion.com/p/421672d9690b816baabace4550da76b4",
       "required": false
