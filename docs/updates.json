@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "published_at": "2026-12-07",
+  "published_at": "2026-12-10",
   "shortcuts": {
     "youtube_downloader": {
       "name": "YouTube Downloader",
@@ -45,6 +45,21 @@
         "게시물 설명·링크 복사, 원본 게시물 복귀, MDX Console UI 및 오류 제보"
       ],
       "detail_url": "https://app.notion.com/p/42e672d9690b81f692bbd6899e688341",
+      "required": false
+    },
+    "twitter_downloader": {
+      "name": "트위터 미디어 다운로드",
+      "status": "published",
+      "version": "1.0.0",
+      "version_code": 1000000,
+      "install_url": "https://www.icloud.com/shortcuts/df32fa7f090f409590932db251125b26",
+      "notes": [
+        "일반 공개 게시물의 사진·영상·GIF 및 혼합 미디어 저장, 다중 미디어 미리보기·전체·개별 선택",
+        "확보 가능한 고화질 후보 비교, 호환 영상·음성 스트림 보존 우선, 실제 파일 검사",
+        "로그인 또는 브라우저 확인이 필요한 게시물은 사진만 지원하며 영상·GIF는 제외",
+        "PhotoKit 직접 저장, 원본 게시일·다운로드 날짜 선택, 게시물 설명·정리된 링크 복사, 원본 게시물 복귀 및 오류 안내"
+      ],
+      "detail_url": "https://app.notion.com/p/432672d9690b81aaae5df0ecb319d807",
       "required": false
     }
   }
