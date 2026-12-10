@@ -1,5 +1,7 @@
 # 🥟 MANDOO STUDIO · 만두양의 도구들
 
+> **트위터 미디어 다운로드 v1.0.0 (2026-12-10)** · 첫 정식 배포. 일반 공개 게시물의 사진·영상·GIF, 혼합 미디어 저장. 고화질 후보 비교와 미리보기, 날짜 선택까지. 브라우저 확인이 필요한 게시물은 사진만 지원합니다. [설치하기](https://www.icloud.com/shortcuts/df32fa7f090f409590932db251125b26) · [Notion 상세 설명서](https://app.notion.com/p/432672d9690b81aaae5df0ecb319d807).
+
 > **Android 유튜브 다운로드 v1.0.0 (2026-12-06)** · 첫 정식 배포. 일반 영상·Shorts·음원·썸네일, 최고화질 원본 스트림 저장. [설치하기](https://min5ol.github.io/mandooxanx/android/youtube/) · [Notion 상세 설명서](https://app.notion.com/p/42e672d9690b81809210f8419ee1aed7).
 
 | OS | 제품 | 버전 |
@@ -7,6 +9,7 @@
 | iOS | YouTube Downloader | 1.1.0 |
 | iOS | 인스타 미디어 다운로드 | 1.1.3 |
 | iOS | 틱톡 다운로드 | 1.0.0 |
+| iOS | 트위터 미디어 다운로드 | 1.0.0 |
 | Android | 유튜브 다운로드 | 1.0.0 |
 
 [공식 홈페이지](https://min5ol.github.io/mandooxanx/) · [Notion 통합 배포 허브](https://candy-acapella-626.notion.site/41e672d9690b8106a774cee4245980b3)
@@ -34,6 +37,8 @@
 
 ## iOS · 단축어 배포 및 변경 내역
 
+> **트위터 미디어 다운로드 v1.0.0 (2026-12-10)** · 첫 정식 배포. 일반 공개 게시물의 사진·영상·GIF, 혼합 미디어 저장. 고화질 후보 비교와 미리보기, 날짜 선택까지. 브라우저 확인이 필요한 게시물은 사진만 지원합니다. [설치하기](https://www.icloud.com/shortcuts/df32fa7f090f409590932db251125b26) · [Notion 상세 설명서](https://app.notion.com/p/432672d9690b81aaae5df0ecb319d807).
+
 > **틱톡 다운로드 v1.0.0 (2026-12-06):** 영상·커버·사진·스토리·프로필 사진 저장, 고화질 후보 비교, 미리보기 및 사진 앱 직접 저장을 지원합니다. [최신 설치](https://www.icloud.com/shortcuts/d73047beab2e4f17aef86506f4ad3910) · [상세 안내](https://app.notion.com/p/42e672d9690b81f692bbd6899e688341).
 
 > **인스타 미디어 다운로드 v1.1.3 (2026-12-07):** 일부 WebP 사진의 사진 앱 저장 및 호환 변환 오류를 개선했습니다. [최신 설치](https://www.icloud.com/shortcuts/b14ccb1d56be4dcc879fc9e7628ddd69) · [상세 안내](https://app.notion.com/p/421672d9690b816baabace4550da76b4).
@@ -55,6 +60,7 @@
 - **YouTube Downloader 안내**: https://app.notion.com/p/41e672d9690b812a9658e32d6458de5a
 - **인스타 미디어 다운로드 안내**: https://app.notion.com/p/421672d9690b816baabace4550da76b4
 - **틱톡 다운로드 안내**: https://app.notion.com/p/42e672d9690b81f692bbd6899e688341
+- **트위터 미디어 다운로드 안내**: https://app.notion.com/p/432672d9690b81aaae5df0ecb319d807
 - **업데이트 JSON**: https://min5ol.github.io/mandooxanx/updates.json
 - **업데이트 서비스 안내**: https://min5ol.github.io/mandooxanx/
 
@@ -230,3 +236,28 @@ GitHub Pages 배포는 Actions 워크플로를 사용합니다. `main`에 병합
 `shortcuts` 객체에 `youtube_downloader`, `instagram_downloader`, `tiktok_downloader`가 정식 배포로 등록되어 있습니다. 다음 단축어도 고유 ID를 사용해 추가하며, 각 단축어는 자기 ID만 읽고 다른 앱의 업데이트에는 반응하지 않습니다.
 
 © 2026 만두양
+
+
+## iOS · 트위터 미디어 다운로드 v1.0.0
+
+> 좋아하는 순간을, 오래 간직하기.
+
+[🥟 최신 단축어 설치](https://www.icloud.com/shortcuts/df32fa7f090f409590932db251125b26) · [Notion 사용 안내](https://app.notion.com/p/432672d9690b81aaae5df0ecb319d807)
+
+### 지원 기능
+
+- 일반 공개 게시물의 사진·영상·GIF 및 혼합 미디어 저장, 다중 미디어 미리보기·전체·개별 선택
+- 확보 가능한 고화질 후보 비교, 호환 영상·음성 스트림 보존 우선, 실제 파일 검사
+- 로그인 또는 브라우저 확인이 필요한 게시물은 사진만 지원하며 영상·GIF는 제외
+- PhotoKit 직접 저장, 원본 게시일·다운로드 날짜 선택, 게시물 설명·정리된 링크 복사, 원본 게시물 복귀 및 오류 안내
+- 공유 시트, 클립보드, 링크 직접 입력 및 새 작업 시작 전 업데이트 확인. 설치는 사용자 승인 후 진행합니다.
+
+### 설치 및 사용 방법
+
+iPhone에 a-Shell mini를 설치하고 iCloud 링크로 단축어를 추가합니다. 이름은 ‘트위터 미디어 다운로드’를 유지하고 필요한 권한을 허용하세요. X 게시물 공유 메뉴 또는 직접 실행으로 링크를 전달하여 날짜와 저장 항목을 고릅니다. 처리 중 a-Shell mini를 강제 종료하지 마세요.
+
+브라우저 확인이 필요한 경우 공식 X 화면에서 필요한 로그인을 마친 뒤 사진이 표시되면 브라우저 하단 **시스템 공유 버튼**에서 단축어를 다시 선택합니다. 전달 완료 안내를 확인한 후 왼쪽 상단 X(닫기)를 누르면 저장을 계속합니다. 게시물 자체 공유 버튼과 구별해 주세요.
+
+**지원 제한:** 비공개·민감한 콘텐츠 등 로그인 또는 브라우저 확인이 필요한 게시물은 사진만 지원하며 영상·GIF는 제외합니다. 일반 공개 게시물도 소스 제공 여부에 따라 결과가 달라질 수 있습니다. GIF는 제공 MP4를 GIF로 변환하며 업로드 원본이나 특정 해상도를 보장하지 않습니다. 최종 공유 링크의 내부 동작 및 신규 기기 전체 회귀는 별도 확인이 필요합니다.
+
+오류 제보: [SpinSpin](https://spin-spin.com/mandooxanx) · [X](https://x.com/mandooxanx). 저장 권한이 있는 콘텐츠에만 이용해 주세요.
