@@ -1085,7 +1085,7 @@ def mdx_error_report(manifest, code, stage, error=None):
         'exception='+ (type(error).__name__ if error else 'none'),
         'python='+sys.version.split()[0], 'http_status='+ (code.rsplit('-',1)[-1] if code in ('YT-ACCESS-403','YT-ACCESS-404','YT-RATE-429') else 'unknown'),
         'retry_events_observed='+str(mdx_retry_events), 'refresh_attempts='+str(mdx_refresh_attempts),
-        'dependencies='+','.join(p+'='+mdx_package_version(p) for p in ('yt-dlp','yt-dlp-ejs','yt-dlp-apple-webkit-jsi','rubicon-objc')),
+        'dependencies='+','.join(p+'='+mdx_package_version(p) for p in ('yt-dlp','yt-dlp-ejs','piexif','packaging')),
         'storage='+json.dumps(mdx_last_capacity,separators=(',',':')), 'detail_class='+mdx_error_code(error,stage) if error else 'detail_class=none',
         'feature_diagnostic='+ (mdx_diagnostic or 'none'),
         'diagnostic='+({'INPUT':'request validation','ENV':'environment/setup','SCAN':'metadata extraction','DOWNLOAD':'media transfer','MEDIA':'probe/merge/encode','SAVE':'destination save','CALLBACK':'handoff'}.get(stage,'unclassified'))])
@@ -1345,7 +1345,7 @@ def mdx_space_check(path, required, phase, hard=False):
     cap = mdx_capacity(path)
     if not hard or cap['effective'] < required:
         mdx_log(f'[mdx_space] phase={phase} required={required} posix={cap["posix"]} important={cap["important"]} hard={hard}')
-    if hard and cap['effective'] < required and cap['important'] is not None:
+    if hard and cap['effective'] < required:
         raise mdx_Error('작업 파일을 기록할 여유 공간이 부족해요. '
             f'즉시 사용 가능 {mdx_human_size(cap["posix"])}.\n\n오류 코드: YT-STORAGE-102')
     return cap
@@ -1722,8 +1722,8 @@ def mdx_media(mdx_mode, mdx_info, mdx_when, mdx_name):
         if mdx_exact_clip:
             if mdx_hdr: raise mdx_Error('HDR 영상은 원본 품질 우선 구간 추출을 선택해 주세요.\n\n오류 코드: YT-MEDIA-703')
             mdx_copy=False
-        if mdx_copy and mdx_allow_transcode and not mdx_hdr and mdx_video_stream.get('codec_name') == 'hevc':
-            mdx_copy = False  # Editing apps may not accept HEVC even when Gallery does.
+        if mdx_copy and mdx_allow_transcode and mdx_video_stream.get('codec_name') == 'hevc':
+            mdx_copy = False  # Editing apps may reject HEVC; authorized HDR conversion requires explicit SDR tone mapping.
         if mdx_copy:
             mdx_codec = mdx_video_stream['codec_name']
             mdx_ui_method = mdx_codec.upper() + ' 영상 스트림 보존'
