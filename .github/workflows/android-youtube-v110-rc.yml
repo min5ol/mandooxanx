@@ -72,3 +72,77 @@ jobs:
           run('libx264','aac',True,'stream_copy')
           print('PASS incompatible conversion, deny, and stream copy')
           PY
+
+      - name: Decoded iOS parity, save journal and local image picker
+        run: |
+          python - <<'PY'
+          import sys, pathlib, tempfile, threading, urllib.request, urllib.parse, base64, json
+          from unittest.mock import patch
+          sys.path.insert(0,'android/youtube-v110')
+          import mdx_app as a
+          import mdx_engine as e
+          assert a.BUILD==e.MDX_BUILD=='yt-android-110-rc.002'
+          def choose(seq):
+              it=iter(seq)
+              return lambda *_:next(it)
+          url='https://youtu.be/TEST0000001'
+          cfg={'always_best':True,'always_date':'original','always_convert':True}
+          for idx,mode in enumerate(('video','both','m4a','thumbnail','subtitle','clip','community','live')):
+              seq=[idx]+({2:[0],4:[0],5:[0]}.get(idx,[]))
+              link='https://www.youtube.com/post/Ugkx12345678901234567890' if idx==6 else url
+              r,_,p=a.options(e,link,'direct',cfg,choose(seq),lambda prompt,default='':default or ('10' if '시작' in prompt else '20'))
+              assert r['mdx_mode']==mode and r['mdx_date']=='original' and not p
+              assert r['mdx_allow_transcode']==int(mode in ('video','both','m4a','clip'))
+          assert a.decode_choice({'code':-1,'index':1,'text':'둘'},['하나','둘'])==1
+          try: a.decode_choice({'code':-2,'text':''},['하나','둘'])
+          except a.Cancel: pass
+          else: raise AssertionError('cancel not handled')
+          def manifest(mode,items):
+              return {'mdx_job_id':'a'*32,'mdx_request':{'mdx_mode':mode,'mdx_url':url,'mdx_limit':0},'mdx_files':items,'mdx_recorded_date':'2026.12.12','mdx_date_source':'original_date','mdx_warnings':[]}
+          def item(ext,kind,state):
+              return {'mdx_path':'sample.'+ext,'mdx_kind':kind,'mdx_save_state':state,'mdx_size_bytes':1000}
+          m=manifest('m4a',[item('m4a','audio','saved')])
+          e.mdx_storage_summary(m); assert m['mdx_completion_title']=='저장 완료!' and 'Music' in m['mdx_completion_message']
+          m=manifest('subtitle',[item('srt','file','unknown')])
+          m['mdx_files'][0]['mdx_save_error']='YT-SAVE-803'
+          e.mdx_storage_summary(m); assert m['mdx_completion_title']=='저장을 확인해 주세요.' and m['mdx_error_report']
+          m=manifest('both',[item('mp4','photo','saved'),item('jpg','photo','unknown')])
+          e.mdx_storage_summary(m); assert m['mdx_completion_title']=='일부만 저장했어요.'
+          m=manifest('both',[item('mp4','photo','saved'),item('jpg','photo','saved')])
+          e.mdx_storage_summary(m); assert '영상과 썸네일을 갤러리에' in m['mdx_completion_message']
+          with tempfile.TemporaryDirectory() as d:
+              job=pathlib.Path(d); source=job/'sample.mp4'; source.write_bytes(b'test')
+              folder='content://com.android.externalstorage.documents/tree/primary%3AMovies'
+              uri='content://com.android.externalstorage.documents/tree/primary%3AMovies/document/primary%3AMovies%2Fsample.mp4'
+              class Backend:
+                  creates=0
+                  def create(self,*args): self.creates+=1; return uri
+                  def write(self,*args): pass
+                  def verify(self,*args): return True
+              b=Backend()
+              assert a.save_item(job,source,1,folder,b)[0]=='saved'
+              assert a.save_item(job,source,1,folder,b)[0]=='saved' and b.creates==1
+              b.verify=lambda *args:False
+              assert a.save_item(job,source,1,folder,b)[0]=='unknown' and b.creates==1
+              # No external browser or network; simulate the user's GET and POST on loopback.
+              import subprocess
+              preview=base64.b64encode(b'\xff\xd8fixture\xff\xd9').decode()
+              items=[(source,job/'m1',{'mdx_photo_number':1}),(source,job/'m2',{'mdx_photo_number':2})]
+              result={'mdx_items':[{'id':i,'preview_b64':preview} for i in (1,2)]}
+              errors=[]
+              def browser(args,**kwargs):
+                  def request():
+                      try:
+                          address=args[1]
+                          html=urllib.request.urlopen(address,timeout=5).read().decode()
+                          assert html.count('data:image/jpeg;base64,')==2
+                          data=urllib.parse.urlencode({'action':'save','photo':'2'}).encode()
+                          urllib.request.urlopen(address,data=data,timeout=5).read()
+                      except Exception as exc: errors.append(exc)
+                  threading.Thread(target=request,daemon=True).start()
+                  return subprocess.CompletedProcess(args,0)
+              with patch.object(a,'sheet',return_value=1),patch.object(a.subprocess,'run',side_effect=browser):
+                  chosen=a.preview_selection(job,items,result)
+              assert not errors and [i[2]['mdx_photo_number'] for i in chosen]==[2]
+          print('PASS all 8 modes, completion states, journal idempotency and local picker')
+          PY
