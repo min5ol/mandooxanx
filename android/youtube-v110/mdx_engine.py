@@ -30,9 +30,9 @@ from pathlib import Path
 #         v1.1.5의 안정화된 FFprobe v6, WebKit/EJS 패치,
 #         다운로드/변환/콜백/클립보드 JSON 구조는 그대로 유지.
 # 주의: 클립보드 실제 복사는 단축어 B zone에서 처리.
-MDX_VERSION = '1.1.0-rc.001'
+MDX_VERSION = '1.1.0-rc.002'
 MDX_VERSION_CODE = 1001000
-MDX_BUILD = 'yt-android-110-rc.001'
+MDX_BUILD = 'yt-android-110-rc.002'
 
 # 대외 공개 버전(내부 Python 엔진 버전과 별도로 관리).
 MDX_PUBLIC_VERSION = '1.1.0'
@@ -2059,19 +2059,18 @@ def mdx_storage_summary(mdx_manifest):
         state = item.get('mdx_save_state','pending')
         counts[state if state in counts else 'unknown'] += 1
     mdx_manifest['mdx_storage'] = counts
-    audio = [i for i in items if i.get('mdx_kind') in ('audio','file')]
+    audio = [i for i in items if i.get('mdx_kind') in ('audio','file') and i.get('mdx_save_state') in ('saved','saved_warning')]
     mdx_manifest['mdx_audio_files'] = audio
     mode = mdx_manifest.get('mdx_request',{}).get('mdx_mode')
     expected = {'video':1,'both':2,'thumbnail':1,'m4a':1,'mp3':1,'clip':1,'subtitle':1,'live':1}.get(mode,mdx_manifest.get('mdx_expected_count',len(items)))
     mdx_manifest['mdx_expected_count'] = expected
-    photo = [i for i in items if i.get('mdx_kind') == 'photo']
+    photo = items  # SAF verifies every media type before completion.
     good = [i for i in photo if i.get('mdx_save_state') in ('saved','saved_warning')]
-    # Audio text is consumed only after the Shortcuts audio save loop finishes.
     missing = max(0, expected-len(items))
     failed = missing + sum(i.get('mdx_save_state')=='failed' for i in photo)
     unknown = sum(i.get('mdx_save_state') not in ('saved','saved_warning','failed') for i in photo)
     date_warning = any(i.get('mdx_save_state')=='saved_warning' for i in good)
-    title = '저장 완료!' if not (failed or unknown or date_warning) else ('일부만 저장했어요.' if good and failed else '저장을 확인해 주세요.')
+    title = '저장 완료!' if not (failed or unknown or date_warning) else ('일부만 저장했어요.' if good and (failed or unknown) else '저장을 확인해 주세요.')
     def label(i):
         ext=Path(i['mdx_path']).suffix.lower()
         return '자막' if i.get('mdx_kind')=='file' else '음원' if i.get('mdx_kind')=='audio' else '영상' if ext in ('.mp4','.mov') else '사진' if mode=='community' else '썸네일'
@@ -2108,13 +2107,13 @@ def mdx_storage_summary(mdx_manifest):
         return ' · '.join(fields)
     rows=[]
     if not (failed or unknown):
-        if audio: rows.append(('자막' if mode=='subtitle' else '음원')+' 파일을 파일 앱에 저장했어요.')
-        elif len(good)==2 and mode=='both': rows.append('영상과 썸네일을 사진 앱에 저장했어요.')
-        elif good: rows.append(f'사진 {len(good)}장을 사진 앱에 저장했어요.' if mode=='community' else label(good[0])+'을 사진 앱에 저장했어요.' if label(good[0])=='썸네일' else '영상을 사진 앱에 저장했어요.')
+        if audio: rows.append(('자막 파일을 내 파일의 Documents 폴더에 저장했어요.' if mode=='subtitle' else '음원 파일을 내 파일의 Music 폴더에 저장했어요.'))
+        elif len(good)==2 and mode=='both': rows.append('영상과 썸네일을 갤러리에 저장했어요.')
+        elif good: rows.append(f'사진 {len(good)}장을 갤러리에 저장했어요.' if mode=='community' else label(good[0])+'을 갤러리에 저장했어요.' if label(good[0])=='썸네일' else '영상을 갤러리에 저장했어요.')
         if mode=='community' and len(good)>1:
             total=sum(i.get('mdx_size_bytes') or 0 for i in good)
             rows.append(' · '.join(sorted({Path(i['mdx_path']).suffix[1:].upper() for i in good}))+' · 총 '+mdx_human_size(total))
-        for i in ([] if mode=='community' and len(good)>1 else good+audio):
+        for i in ([] if mode=='community' and len(good)>1 else good):
             d=details(i)
             if d: rows.append((label(i)+' · ' if len(items)>1 else '')+d)
     else:
@@ -2128,7 +2127,7 @@ def mdx_storage_summary(mdx_manifest):
         if failed: rows.append('실패 '+str(failed)+'개')
         if unknown: rows.append('확인 필요 '+str(unknown)+'개 · 중복 저장 방지를 위해 자동 재저장하지 않아요.')
         if any(i.get('mdx_recovery_file') for i in photo):
-            rows.append('복구용 파일: 파일 앱 → 나의 iPhone → a-Shell mini → mdx_youtube_recovery')
+            rows.append('복구용 파일은 Termux 작업 폴더에 보존해요.')
         else:
             rows.append('완성된 파일이 있으면 작업 폴더에 보존해요.')
     date=mdx_manifest.get('mdx_recorded_date')
@@ -2137,7 +2136,7 @@ def mdx_storage_summary(mdx_manifest):
         desc={'original_timestamp':'원본 게시일','original_date':'원본 게시일','download':'다운로드 날짜','download_fallback':'게시일 미확인 · 다운로드 날짜'}.get(source,'기록 날짜')
         rows.append(date+' ('+desc+')')
     if date_warning: rows.append('날짜 지정 여부를 확인해 주세요.')
-    if good: rows.append('사진 앱의 최근 저장된 항목에서 확인해 주세요.')
+    if good and not audio: rows.append('갤러리의 최근 저장된 항목에서 확인해 주세요.')
     warnings=mdx_manifest.get('mdx_warnings')
     if warnings is None:
         # Older results have a raw message; preserve warning lines but omit redundant timestamp.
@@ -2883,7 +2882,7 @@ def mdx_subtitle_menu(info,r,m):
     groups=mdx_subtitle_labels(info)
     if not groups: raise mdx_Error('제공되는 영상 자막을 찾지 못했어요.\n\n오류 코드: YT-SUB-201')
     options=mdx_subtitle_options(groups)
-    m.update(mdx_status='subtitle_select',mdx_subtitle_options=list(options),mdx_subtitle_choices=options,mdx_subtitle_groups=groups,mdx_storage_contract=2)
+    m.update(mdx_status='subtitle_select',mdx_subtitle_options=list(options),mdx_subtitle_choices=options,mdx_subtitle_groups=groups,mdx_storage_contract=1)
     mdx_selection_script(mdx_job.name,'--subtitle-choice')
 
 
@@ -3779,6 +3778,7 @@ def mdx_main_locked():
     mdx_perf_started = time.monotonic()
     mdx_manifest = {
         'mdx_schema': 1,
+        'mdx_storage_contract': 1,
         'mdx_engine_version': MDX_VERSION,
         'mdx_engine_build': MDX_BUILD,
         'mdx_target_public_version': MDX_TARGET_PUBLIC_VERSION,
@@ -4019,7 +4019,7 @@ def mdx_main_locked():
         # 업데이트 조회는 단축어 UPDATE Zone에 위임한다.
         if mdx_manifest.get('mdx_selection_required'):
             mdx_manifest['mdx_status']='select'
-            mdx_manifest['mdx_storage_contract']=2
+            mdx_manifest['mdx_storage_contract']=1
         elif mdx_direct:
             mdx_stage='SAVE'
             mdx_store_photos(mdx_manifest, mdx_when)
@@ -4046,7 +4046,7 @@ def mdx_main_locked():
         ):
             mdx_manifest['mdx_message'] = (
                 '필요한 구성요소를 찾지 못했어요. '
-                '단축어를 다시 실행하면 초기 설정을 재시도해요.'
+                '유튜브 다운로드에서 추출 구성요소 복구/업데이트를 실행해 주세요.'
             )
         else:
             mdx_manifest['mdx_message'] = (
@@ -4323,4 +4323,4 @@ elif __name__ == '__main__':
                 mdx_line('07  /  결과 전달 실패\n\n작업 결과를 단축어로 전달하지 못했어요.','ERROR')
         # 상세 오류는 결과 JSON과 단축어 알림으로 전달합니다.
 
-# MDX_EOF: yt-android-110-rc.001
+# MDX_EOF: yt-android-110-rc.002
