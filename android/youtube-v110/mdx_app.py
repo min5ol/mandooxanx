@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""MANDOO STUDIO | Android YouTube v1.1.0 RC.001 | iOS flow adapter."""
+"""MANDOO STUDIO | Android YouTube v1.1.0 RC.002 | iOS flow adapter."""
 import argparse,base64,fcntl,hashlib,importlib.util,json,os,re,selectors,shutil,subprocess,sys,tempfile,time,uuid
 from pathlib import Path
 from urllib.parse import unquote,urlsplit,parse_qs
-BUILD='yt-android-110-rc.001'
+BUILD='yt-android-110-rc.002'
 BASE=Path(__file__).resolve().parent
 ROOT=Path.home()/'mdx_studio_alpha'/'mdx_youtube'
 ENGINE=BASE/'mdx_engine.py'
@@ -194,7 +194,7 @@ def decode_choice(data, labels):
 def sheet(title, labels):
     print('\n'+title,flush=True)
     options=labels+['취소']
-    data=json.loads(api('termux-dialog','sheet','-v',','.join(options)))
+    data=json.loads(api('termux-dialog','sheet','-t',title,'-v',','.join(options),timeout=600))
     print('[DIALOG] '+dialog_meta(data,sheet_mode=True),flush=True)
     return decode_choice(data,options)
 
@@ -210,8 +210,14 @@ def decode_text(data):
 
 
 
-def ask(title):
-    return decode_text(json.loads(api('termux-dialog','text','-t',title,timeout=240))).strip()
+def ask(title,default=''):
+    args=['termux-dialog','text','-t',title]
+    if default: args+=['-i',default]
+    return decode_text(json.loads(api(*args,timeout=600))).strip() or default
+
+def alert(title,message=''):
+    try: sheet(title+('\n\n'+message if message else ''),['확인'])
+    except Cancel: pass
 
 def select_many(ids):
     labels=['사진 '+str(n) for n in ids]
@@ -244,7 +250,13 @@ def settings_save(p,s):
     atomic(p,{'schema':1,'settings':s})
 
 def options(engine,raw,entry,s,choose=sheet,input_fn=ask):
-    url,canonical=route(engine,raw,entry)
+    if not raw.strip():
+        alert('유튜브 링크가 필요해요.','유튜브에서 공유하기를 통해 실행하거나, 영상 링크를 복사한 뒤 다시 실행해 주세요.')
+        raise Cancel()
+    try: url,canonical=route(engine,raw,entry)
+    except (ValueError,engine.mdx_Error):
+        alert('유튜브 영상 링크를 보내 주세요.','일반 영상, 쇼츠 또는 라이브 다시보기의 개별 링크를 사용해 주세요.')
+        raise Cancel()
     mode=['video','both','audio','thumbnail','subtitle','clip','community','live'][choose('무엇을 저장할까요?',MODE)]
     if mode=='audio': mode=['m4a','mp3'][choose('음성 파일 형식을 선택해 주세요',AUDIO)]
     r={'mdx_url':url,'mdx_mode':mode,'mdx_limit':0,'mdx_date':'download','mdx_allow_transcode':0,'mdx_return_to_media':int(entry=='share'),'mdx_storage_contract':1}
@@ -252,9 +264,9 @@ def options(engine,raw,entry,s,choose=sheet,input_fn=ask):
     if mode=='subtitle':
         r.update(mdx_sub_source='choose',mdx_sub_lang='ko',mdx_sub_format=['srt','vtt','txt'][choose('자막 파일 형식을 선택해주세요.',['SRT','VTT','TXT'])])
     elif mode=='clip':
-        r.update(mdx_start=input_fn('시작 시간을 입력해 주세요. (예: 00:09:00 또는 540)'),mdx_end=input_fn('종료 시간을 입력해 주세요. (예: 00:10:00 또는 600)'),mdx_clip_policy=['copy','exact'][choose('구간 추출 방식을 선택해주세요.',['원본 품질 우선 • 키프레임 기준','정확한 시간 우선 • 변환 필요'])])
+        r.update(mdx_start=input_fn('시작 시간을 입력해 주세요.\n(예: 00:09:00 또는 540)'),mdx_end=input_fn('종료 시간을 입력해 주세요.\n(예: 00:10:00 또는 600)'),mdx_clip_policy=['copy','exact'][choose('구간 추출 방식을 선택해주세요.',['원본 품질 우선 • 키프레임 기준','정확한 시간 우선 • 변환 필요'])])
     elif mode=='community': r['mdx_photo_selection']='choose'
-    elif mode=='live': r['mdx_live_minutes']=input_fn('녹화 시간(분)을 입력해주세요. (Termux 유지)')
+    elif mode=='live': r['mdx_live_minutes']=input_fn('녹화 시간(분)을 입력해주세요. (Termux 유지)','60')
     if mode in ('video','both','clip','live') and not s.get('always_best'):
         q=choose('저장할 영상 화질을 선택해 주세요',QUALITY); r['mdx_limit']=[0,0,2160,1440,1080,720,480][q]
         if q==0: pending['always_best']=True
@@ -292,6 +304,7 @@ def run_engine(args,launch,canonical,mode):
     result=json.loads(rp.read_text())
     if result.get('mdx_schema')!=1 or result.get('mdx_job_id')!=jid: raise ValueError('결과 스키마 불일치')
     if result.get('mdx_status')=='error': return job,result
+    if result.get('mdx_storage_contract')!=1: raise RuntimeError('YT-FILE-803 · 저장 방식이 일치하지 않아요.')
     if result.get('mdx_engine_build')!=BUILD or result.get('mdx_request',{}).get('mdx_url')!=canonical or result.get('mdx_request',{}).get('mdx_mode')!=mode:
         raise ValueError('결과 요청 불일치')
     return job,result
@@ -306,26 +319,75 @@ def safe_items(job,result):
         seen.add(src); out.append((src,marker,item))
     return out
 
-def preview_selection(job,items):
+def preview_selection(job,items,result):
     ids=[item['mdx_photo_number'] for _,_,item in items]
     choice=sheet('사진 '+str(len(ids))+'장을 찾았어요.',['전체 저장하기','선택하여 저장하기'])
     if choice==0: return items
-    # Android built-in viewer opens a numbered contact sheet; checkbox selection follows.
-    try:
-        cols=min(3,len(items)); rows=(len(items)+cols-1)//cols
-        with tempfile.TemporaryDirectory(dir=job,prefix='mdx_preview_') as tmp:
-            tmp=Path(tmp)
-            for j,(src,_,item) in enumerate(items,1):
-                subprocess.run(['ffmpeg','-v','error','-nostdin','-y','-i',str(src),'-vf','scale=228:248:force_original_aspect_ratio=decrease,pad=240:260:(ow-iw)/2:(oh-ih)/2:color=white','-frames:v','1',str(tmp/f'{j:03d}.jpg')],check=True,timeout=45)
-            preview=job/'mdx_android_preview.jpg'
-            subprocess.run(['ffmpeg','-v','error','-nostdin','-y','-start_number','1','-i',str(tmp/'%03d.jpg'),'-vf',f'tile={cols}x{rows}:padding=4:margin=4:color=white','-frames:v','1',str(preview)],check=True,timeout=60)
-        print('미리보기 순서 (왼쪽 위부터): '+ ' / '.join(map(str,ids)),flush=True)
-        if sheet('사진 선택',['미리보기 열기','번호로 선택하기'])==0:
-            subprocess.run(['termux-open','--view',str(preview)],check=True,timeout=30)
-            sheet('미리보기를 확인한 후 돌아와 주세요.',['사진 선택하기'])
-    except Cancel: raise
-    except Exception: print('미리보기를 열지 못했어요. 사진 번호로 선택해 주세요.',flush=True)
-    chosen=set(select_many(ids))
+    # Use the same engine-generated previews as iOS. Temporary loopback-only
+    # picker: no uploads, no external service, no filesystem path endpoints.
+    from http.server import HTTPServer,BaseHTTPRequestHandler
+    from urllib.parse import parse_qs
+    import secrets
+    previews={}
+    for p in result.get('mdx_items',[]):
+        n=p.get('id')
+        if n not in ids or n in previews: raise ValueError('미리보기 식별자 불일치')
+        raw=base64.b64decode(p['preview_b64'],validate=True)
+        if not raw.startswith(b'\xff\xd8') or len(raw)>512*1024: raise ValueError('미리보기 형식 불일치')
+        previews[n]=base64.b64encode(raw).decode('ascii')
+    if set(previews)!=set(ids): raise ValueError('사진 미리보기 누락')
+    token='/'+secrets.token_urlsafe(32)
+    picked=[]
+    cards=''.join(f'<label><img alt="사진 {n}" src="data:image/jpeg;base64,{previews[n]}"><span><input type="checkbox" name="photo" value="{n}"> 사진 {n}</span></label>' for n in ids)
+    page=('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>사진 선택 | MANDOO STUDIO</title>'
+          '<style>*{box-sizing:border-box}body{font:16px system-ui;margin:0;padding:24px;background:#faf8f7;color:#222}main{max-width:640px;margin:auto}small{color:#b83c65;font-weight:700}h1{font-size:24px}section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}label{display:block;border:1px solid #ddd;border-radius:8px;overflow:hidden;background:white}label:has(input:checked){outline:3px solid #e45f8b}img{width:100%;aspect-ratio:1;object-fit:contain;background:#eee;display:block}span{display:block;padding:10px}input{accent-color:#e45f8b}footer{position:sticky;bottom:0;background:#faf8f7;padding:14px 0;display:flex;gap:10px}button{padding:14px;border:0;border-radius:7px;background:#222;color:white;font:inherit;flex:1}button.secondary{background:#ddd;color:#222}</style>'
+          '<main><small>MANDOO STUDIO / YOUTUBE</small><h1>저장할 항목을 선택하세요.</h1><p>사진을 눌러 선택해 주세요.</p><form method="post" action="'+token+'"><section>'+cards+'</section><footer><button name="action" value="save">선택한 사진 저장</button><button class="secondary" name="action" value="cancel">취소</button></footer></form></main></html>').encode()
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self,*args): pass
+        def respond(self,code,body):
+            self.send_response(code)
+            self.send_header('Content-Type','text/html; charset=utf-8')
+            self.send_header('Content-Length',str(len(body)))
+            self.send_header('Cache-Control','no-store')
+            self.send_header('Referrer-Policy','no-referrer')
+            self.send_header('Content-Security-Policy',"default-src 'none'; img-src data:; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
+            self.end_headers(); self.wfile.write(body)
+        def allowed(self):
+            return self.path==token and self.headers.get('Host')=='127.0.0.1:'+str(self.server.server_port)
+        def do_GET(self):
+            if not self.allowed(): return self.respond(404,b'Not found')
+            self.respond(200,page)
+        def do_POST(self):
+            if not self.allowed(): return self.respond(404,b'Not found')
+            try:
+                self.connection.settimeout(5)
+                length=int(self.headers.get('Content-Length','0'))
+                if not 0<length<=4096: raise ValueError()
+                data=parse_qs(self.rfile.read(length).decode('ascii'),max_num_fields=256)
+                action=data.get('action',[])
+                if action==['cancel']: selected=[]
+                elif action==['save']:
+                    selected=[int(n) for n in data.get('photo',[])]
+                    if not selected or len(set(selected))!=len(selected) or not set(selected)<=set(ids): raise ValueError()
+                else: raise ValueError()
+            except (ValueError,UnicodeError,OSError):
+                return self.respond(400,('<meta charset="utf-8"><p>사진을 하나 이상 선택해 주세요.</p><a href="'+token+'">다시 선택하기</a>').encode())
+            picked.append(selected)
+            self.respond(200,'<meta charset="utf-8"><meta name="viewport" content="width=device-width"><h2>선택을 마쳤어요.</h2><p>Termux로 돌아가 주세요.</p>'.encode())
+    class Picker(HTTPServer):
+        def get_request(self):
+            sock,addr=super().get_request(); sock.settimeout(5); return sock,addr
+    with Picker(('127.0.0.1',0),Handler) as server:
+        server.timeout=1
+        url='http://127.0.0.1:'+str(server.server_port)+token
+        try: subprocess.run(['termux-open-url',url],check=True,timeout=20)
+        except (OSError,subprocess.SubprocessError):
+            chosen=set(select_many(ids))
+            return [x for x in items if x[2]['mdx_photo_number'] in chosen]
+        deadline=time.monotonic()+600
+        while not picked and time.monotonic()<deadline: server.handle_request()
+    if not picked or not picked[0]: raise Cancel()
+    chosen=set(picked[0])
     return [x for x in items if x[2]['mdx_photo_number'] in chosen]
 
 def clipboard(value):
@@ -339,10 +401,13 @@ def error_ui(result):
     code=result.get('mdx_error_code','YT-ENGINE-001')
     msg=result.get('mdx_message','작업을 마치지 못했어요.')
     print(msg,flush=True)
-    try:
-        if sheet(msg,['제보 정보 복사','닫기'])==0:
-            clipboard(str(result.get('mdx_error_report') or code))
-    except Cancel: pass
+    alert('작업을 마치지 못했어요.',msg)
+    report=result.get('mdx_error_report')
+    if report:
+        try:
+            if sheet('오류 제보 정보를 복사할까요?',['제보 정보 복사','닫기'])==0:
+                alert('제보 정보를 복사했어요.' if clipboard(str(report)) else '제보 정보를 복사하지 못했어요.')
+        except Cancel: pass
 
 # Android-only update notice. No automatic execution or package download.
 from urllib.request import Request, build_opener, HTTPRedirectHandler
@@ -363,7 +428,11 @@ def update_candidate(data,revision):
     if type(rev) is not int or not 1<=rev<=999 or (code==1001000 and rev<=revision): return None
     if data.get('install_url')!=INSTALL_URL: return None
     if data['channel']=='preview': return None  # stable installations do not accept preview builds
-    if data['channel']=='stable' and build=='release': return version
+    if data['channel']=='stable' and build=='release':
+        changes=data.get('changes','')
+        if isinstance(changes,list): changes='\n'.join(str(x)[:300] for x in changes[:15])
+        if not isinstance(changes,str): changes=''
+        return version,changes[:2500]
     return None
 
 def fetch_update(revision, opener=None):
@@ -380,9 +449,10 @@ def fetch_update(revision, opener=None):
 def offer_update(menu,revision,fetch=fetch_update,launch=None):
     build=fetch(revision)
     if not build: return False
-    print(f'새 버전 {build.upper()}이 있어요. 업데이트 후 같은 링크를 다시 공유해 주세요.',flush=True)
+    version,changes=build
+    prompt=f'새 버전 v{version}이 있어요.'+('\n\n'+changes if changes else '')+'\n\n지금 업데이트 할까요?'
     try:
-        choice=menu.sheet(f'새 버전 v{build}이 있어요.', ['업데이트 하기','나중에'])
+        choice=menu.sheet(prompt,['업데이트 하기','나중에'])
     except menu.Cancel: return False
     if choice!=0: return False
     try:
@@ -407,9 +477,8 @@ def run(root,shared=None):
         if shared is None:
             choice=sheet('무엇을 할까요?',ENTRY)
             if choice==2:
-                sheet('설정을 초기화할까요?',['초기화']); settings_save(sp,{}); print('설정을 초기화했어요.'); return 0
+                settings_save(sp,{}); alert('설정을 초기화했어요.','다음 다운로드부터 화질, 날짜 및 호환 변환 여부를 다시 선택할 수 있어요.'); return 0
             if choice in (3,4):
-                sheet(ENTRY[choice]+'을 진행할까요?',['확인'])
                 return subprocess.run([sys.executable,str(ENGINE),*(['--cleanup','--manual'] if choice==3 else ['--refresh-deps'])]).returncode
             entry='clipboard' if choice==0 else 'direct'
             shared=api('termux-clipboard-get') if choice==0 else ask('유튜브 영상 링크를 입력해 주세요.')
@@ -433,9 +502,12 @@ def run(root,shared=None):
         expected=2 if mode=='both' else int(result.get('mdx_expected_count') or (len(items) if mode=='community' else 1))
         if result.get('mdx_status')=='select':
             if mode!='community': raise ValueError('잘못된 선택 상태')
-            selected=preview_selection(job,items)
+            selected=preview_selection(job,items,result)
             if len(selected)<len(items): expected=len(selected)
             items=selected
+            result.update(mdx_files=[i for _,_,i in items],mdx_expected_count=expected,mdx_selection_required=False,mdx_status='ready')
+            result.pop('mdx_items',None)
+            atomic(job/'mdx_result.json',result)
         folders={}; saved=[]; unknown=[]; backend=SAF()
         for src,marker,item in items:
             kind,mime,label=TYPES[src.suffix.lower()]
@@ -445,27 +517,30 @@ def run(root,shared=None):
             item['mdx_save_state']=state
             if state=='saved':
                 marker.touch(); saved.append(label)
-            else: unknown.append(label)
+            else:
+                unknown.append(label); item['mdx_save_error']='YT-SAVE-802'
+            atomic(job/'mdx_result.json',result)
         full=len(saved)==expected and not unknown
         result.update(mdx_files=[i for _,_,i in items],mdx_status='ready',mdx_expected_count=expected,mdx_selection_required=False)
         atomic(job/'mdx_result.json',result)
         copied=clipboard(result.get('mdx_clipboard','')) if saved else False
-        if full: (job/'mdx_callback_ack.txt').touch()
-        title='파일 저장 완료!' if full else '일부 저장 완료' if saved else '저장을 확인해 주세요.'
-        msg=result.get('mdx_message','')+'\n저장 검증: '+str(len(saved))+'개'
-        if unknown: msg+='\n저장 여부 확인 필요: '+str(len(unknown))+'개'
-        if expected>len(saved)+len(unknown): msg+='\n준비 실패: '+str(expected-len(saved)-len(unknown))+'개'
-        if copied: msg+='\n제목 및 링크(커뮤니티는 설명 및 링크)를 복사했어요.'
-        if mode in ('video','both','clip','live'):
-            for src,_,item in items:
-                v=next((q for q in item.get('mdx_media_info',{}).get('streams',[]) if q.get('codec_type')=='video'),None)
-                if v:
-                    msg+='\n'+str(v.get('width'))+'×'+str(v.get('height'))+' / '+str(v.get('codec_name'))
-                    if v.get('codec_name')=='hevc': msg+='\nHEVC 영상은 편집 앱에 따라 지원되지 않을 수 있어요.'
-        print(title+'\n'+msg,flush=True)
-        try: sheet(title+'\n'+msg,['확인'])
-        except Cancel: return 0 if full else 1
-        if full: subprocess.run([sys.executable,str(ENGINE),'--cleanup'],check=False)
+        # Shared iOS completion formatter, with Android storage vocabulary.
+        engine.mdx_storage_summary(result)
+        title=result['mdx_completion_title']
+        msg=result['mdx_completion_message']
+        if req['mdx_date']=='original' and saved:
+            msg+='\n\n파일 내부 날짜를 기록했어요. 갤러리 정렬 날짜는 앱에 따라 다를 수 있어요.'
+        if saved and not copied: msg+='\n\n제목 및 링크를 복사하지 못했어요.'
+        atomic(job/'mdx_result.json',result)
+        if full:
+            (job/'mdx_callback_ack.txt').touch()
+            subprocess.run([sys.executable,str(ENGINE),'--cleanup'],check=False)
+        alert(title,msg)
+        if not full and result.get('mdx_error_report'):
+            try:
+                if sheet('오류 제보 정보를 복사할까요?',['제보 정보 복사','닫기'])==0:
+                    alert('제보 정보를 복사했어요.' if clipboard(result['mdx_error_report']) else '제보 정보를 복사하지 못했어요.')
+            except Cancel: pass
         if saved and entry=='share':
             subprocess.run(['termux-open-url',engine.mdx_return_url(req['mdx_url'],canonical)],check=False,timeout=20)
         return 0 if full else 1
@@ -484,7 +559,10 @@ def selftest():
     assert r['mdx_mode']=='subtitle' and r['mdx_sub_format']=='txt' and r['mdx_sub_source']=='choose'
     r,c,p=options(e,u,'direct',{},choose([5,1,4,1,0]),(lambda it=iter(['10','30']):lambda *_:next(it))())
     assert r['mdx_clip_policy']=='exact' and r['mdx_limit']==1080
-    print('[PASS] iOS menu order, always settings, subtitle, clip')
+    r,c,p=options(e,u,'direct',{},choose([7,1,1]),lambda prompt,default:default)
+    assert r['mdx_mode']=='live' and str(r['mdx_live_minutes'])=='60'
+    assert update_candidate({'schema':1,'product':'youtube_downloader','platform':'android','channel':'stable','version':'1.1.0','version_code':1001000,'revision':1,'build':'release','install_url':INSTALL_URL,'changes':['하나','둘']},0)==('1.1.0','하나\n둘')
+    print('[PASS] iOS menu order, always settings, subtitle, clip, live default and update changes')
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
@@ -498,5 +576,7 @@ if __name__=='__main__':
         print('작업을 취소했어요.')
     except (Exception,KeyboardInterrupt) as e:
         print('작업을 마치지 못했어요. '+type(e).__name__,flush=True)
-        if isinstance(e,(RuntimeError,ValueError)) and 'http' not in str(e) and 'content://' not in str(e): print(str(e))
+        detail=str(e) if isinstance(e,(RuntimeError,ValueError)) and 'http' not in str(e) and 'content://' not in str(e) else type(e).__name__
+        try: error_ui({'mdx_message':detail,'mdx_error_report':'MANDOO STUDIO | YouTube Android\n'+BUILD+'\nexception='+type(e).__name__})
+        except Exception: pass
         sys.exit(1)
