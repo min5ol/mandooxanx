@@ -2196,7 +2196,7 @@ def mdx_recovery_export(item):
 
 
 def mdx_store_photos(mdx_manifest, mdx_when):
-    mdx_manifest['mdx_storage_contract'] = 2
+    mdx_manifest['mdx_storage_contract'] = 1
     mdx_manifest['mdx_status'] = 'ready'
     mdx_storage_summary(mdx_manifest)
     mdx_checkpoint(mdx_manifest)
@@ -4313,7 +4313,7 @@ elif __name__ == '__main__':
                 fatal_job=mdx_jobs/uuid.uuid4().hex
                 fatal_job.mkdir()
                 code=mdx_error_code(mdx_fatal,'INPUT' if not mdx_active_request else 'ENV')
-                manifest={'mdx_schema':1,'mdx_job_id':fatal_job.name,'mdx_status':'error','mdx_message':'실행 준비를 마치지 못했어요. 실행 중인 작업과 입력 정보를 확인한 뒤 다시 시도해 주세요.\n\n오류 코드: '+code,'mdx_request':mdx_active_request,'mdx_files':[],'mdx_return_url':'','mdx_storage_contract':2}
+                manifest={'mdx_schema':1,'mdx_job_id':fatal_job.name,'mdx_status':'error','mdx_message':'실행 준비를 마치지 못했어요. 실행 중인 작업과 입력 정보를 확인한 뒤 다시 시도해 주세요.\n\n오류 코드: '+code,'mdx_request':mdx_active_request,'mdx_files':[],'mdx_return_url':'','mdx_storage_contract':1}
                 manifest['mdx_error_report']=mdx_error_report(manifest,code,'INPUT' if not mdx_active_request else 'ENV',mdx_fatal)
                 manifest.update(mdx_error_info(code,'INPUT' if not mdx_active_request else 'ENV'))
                 manifest['mdx_message']=mdx_error_message(manifest)
