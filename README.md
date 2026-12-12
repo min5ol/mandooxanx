@@ -1,6 +1,8 @@
 # 🥟 MANDOO STUDIO · 만두양의 도구들
 
-> **YouTube Downloader v1.2.0 (2026-12-12)** · 커뮤니티 사진 전체·개별 저장 및 게시 날짜, 구간 부분 다운로드, 공개 라이브 1~60분 녹화, 제작자·자동 생성 자막(SRT·VTT·TXT) 추가. 저장 공간 판단, 임시 파일 정리 및 오류 대응 개선. [설치하기](https://www.icloud.com/shortcuts/7d4fa4f0085341d8987df885b64fdae8) · [Notion 상세 설명서](https://app.notion.com/p/41e672d9690b812a9658e32d6458de5a).
+> **YouTube Downloader v1.2.1 (2026-12-12)** · 구간 다운로드 최고화질 선택 개선. HTTPS·HLS 후보를 함께 비교하고 VP9·AV1 HLS 후보 및 동의 기반 호환 변환 경로를 추가했습니다. [최신 설치](https://www.icloud.com/shortcuts/c20953934a434d75a6f54c93a9175d51) · [상세 안내](https://app.notion.com/p/41e672d9690b812a9658e32d6458de5a).
+
+> **YouTube Downloader v1.2.0 (2026-12-12)** · 커뮤니티 사진 전체·개별 저장 및 게시 날짜, 구간 부분 다운로드, 공개 라이브 1~60분 녹화, 제작자·자동 생성 자막(SRT·VTT·TXT) 추가. 저장 공간 판단, 임시 파일 정리 및 오류 대응 개선. [설치하기](https://www.icloud.com/shortcuts/c20953934a434d75a6f54c93a9175d51) · [Notion 상세 설명서](https://app.notion.com/p/41e672d9690b812a9658e32d6458de5a).
 
 > **트위터 미디어 다운로드 v1.0.0 (2026-12-10)** · 첫 정식 배포. 일반 공개 게시물의 사진·영상·GIF, 혼합 미디어 저장. 고화질 후보 비교와 미리보기, 날짜 선택까지. 브라우저 확인이 필요한 게시물은 사진만 지원합니다. [설치하기](https://www.icloud.com/shortcuts/df32fa7f090f409590932db251125b26) · [Notion 상세 설명서](https://app.notion.com/p/432672d9690b81aaae5df0ecb319d807).
 
@@ -8,7 +10,7 @@
 
 | OS | 제품 | 버전 |
 | --- | --- | --- |
-| iOS | YouTube Downloader | 1.2.0 |
+| iOS | YouTube Downloader | 1.2.1 |
 | iOS | 인스타 미디어 다운로드 | 1.1.3 |
 | iOS | 틱톡 다운로드 | 1.0.0 |
 | iOS | 트위터 미디어 다운로드 | 1.0.0 |
@@ -39,7 +41,9 @@
 
 ## iOS · 단축어 배포 및 변경 내역
 
-> **YouTube Downloader v1.2.0 (2026-12-12)** · 커뮤니티 사진 전체·개별 저장 및 게시 날짜, 구간 부분 다운로드, 공개 라이브 1~60분 녹화, 제작자·자동 생성 자막(SRT·VTT·TXT) 추가. 저장 공간 판단, 임시 파일 정리 및 오류 대응 개선. [설치하기](https://www.icloud.com/shortcuts/7d4fa4f0085341d8987df885b64fdae8) · [Notion 상세 설명서](https://app.notion.com/p/41e672d9690b812a9658e32d6458de5a).
+> **YouTube Downloader v1.2.1 (2026-12-12)** · 구간 다운로드 최고화질 선택 개선. HTTPS·HLS 후보를 함께 비교하고 VP9·AV1 HLS 후보 및 동의 기반 호환 변환 경로를 추가했습니다. [최신 설치](https://www.icloud.com/shortcuts/c20953934a434d75a6f54c93a9175d51) · [상세 안내](https://app.notion.com/p/41e672d9690b812a9658e32d6458de5a).
+
+> **YouTube Downloader v1.2.0 (2026-12-12)** · 커뮤니티 사진 전체·개별 저장 및 게시 날짜, 구간 부분 다운로드, 공개 라이브 1~60분 녹화, 제작자·자동 생성 자막(SRT·VTT·TXT) 추가. 저장 공간 판단, 임시 파일 정리 및 오류 대응 개선. [설치하기](https://www.icloud.com/shortcuts/c20953934a434d75a6f54c93a9175d51) · [Notion 상세 설명서](https://app.notion.com/p/41e672d9690b812a9658e32d6458de5a).
 
 > **트위터 미디어 다운로드 v1.0.0 (2026-12-10)** · 첫 정식 배포. 일반 공개 게시물의 사진·영상·GIF, 혼합 미디어 저장. 고화질 후보 비교와 미리보기, 날짜 선택까지. 브라우저 확인이 필요한 게시물은 사진만 지원합니다. [설치하기](https://www.icloud.com/shortcuts/df32fa7f090f409590932db251125b26) · [Notion 상세 설명서](https://app.notion.com/p/432672d9690b81aaae5df0ecb319d807).
 
@@ -55,7 +59,7 @@
 
 > **2026-11-23 v1.0.1 업데이트:** 인스타 미디어 다운로드에 스토리 현재 항목만/전체/선택 저장, 공유 버튼 없는 계정의 아이디로 스토리 조회, 하이라이트 다중 선택, a-Shell mini 엔진 경로 오류 안내를 개선했습니다. [당시 v1.0.1 설치](https://www.icloud.com/shortcuts/397ab1e23dee447aa1a229f4bf04daef) · [인스타 사용 안내](https://app.notion.com/p/421672d9690b816baabace4550da76b4)
 
-> **YouTube Downloader v1.1.0 (2026-11-27):** 항상 설정, 해당 영상 복귀, 사진 앱 직접 저장, 품질 보존과 새로운 실행 화면을 추가했습니다. [최신 설치](https://www.icloud.com/shortcuts/7d4fa4f0085341d8987df885b64fdae8) · [상세 안내](https://app.notion.com/p/41e672d9690b812a9658e32d6458de5a).
+> **YouTube Downloader v1.1.0 (2026-11-27):** 항상 설정, 해당 영상 복귀, 사진 앱 직접 저장, 품질 보존과 새로운 실행 화면을 추가했습니다. [최신 설치](https://www.icloud.com/shortcuts/c20953934a434d75a6f54c93a9175d51) · [상세 안내](https://app.notion.com/p/41e672d9690b812a9658e32d6458de5a).
 
 
 만두양(`@mandooxanx`)의 iOS·Android 제품 배포 및 업데이트 서비스입니다.
@@ -68,11 +72,11 @@
 - **업데이트 JSON**: https://min5ol.github.io/mandooxanx/updates.json
 - **업데이트 서비스 안내**: https://min5ol.github.io/mandooxanx/
 
-## iOS · YouTube Downloader v1.2.0
+## iOS · YouTube Downloader v1.2.1
 
 > 더 적게 누르고, 더 많이 즐기기.
 
-[🥟 최신 단축어 설치](https://www.icloud.com/shortcuts/7d4fa4f0085341d8987df885b64fdae8) · [Notion 사용 안내](https://app.notion.com/p/41e672d9690b812a9658e32d6458de5a)
+[🥟 최신 단축어 설치](https://www.icloud.com/shortcuts/c20953934a434d75a6f54c93a9175d51) · [Notion 사용 안내](https://app.notion.com/p/41e672d9690b812a9658e32d6458de5a)
 
 ### 지원 기능
 
@@ -83,6 +87,12 @@
 - **링크 입력** · YouTube 공유 시트, 복사한 링크, 단축어 앱에서 직접 링크 입력을 지원합니다.
 - **저장 위치** · 영상·썸네일·커뮤니티 사진은 사진 앱에 직접 저장하고 음원·자막은 파일 앱에 저장합니다. 완료 알림에서 화질·용량·날짜 등 확인 가능한 정보를 표시합니다.
 - **자동 업데이트 확인** · 새 작업 시작 전에 최신 버전을 확인합니다. 업데이트 안내에서 설치를 선택하거나 최신 공유 링크에서 직접 교체할 수 있습니다. 무인 자동 설치는 하지 않습니다.
+
+### v1.2.1 업데이트 (2026.12.12)
+
+- **구간 최고화질 개선** · HTTPS Range와 HLS의 화질 후보를 함께 비교하고, VP9·AV1 HLS 영상도 호환 변환 동의 시 부분 수신 후보에 포함합니다. 지원되는 소스와 기기에서 해상도·FPS 보존을 우선하며 전체 영상 자동 다운로드는 하지 않습니다. 변환 미동의 또는 지원되지 않는 소스는 호환 가능한 후보를 사용하고 이유를 안내합니다. DASH 전용 구간은 미지원입니다.
+- **부분 수신 및 음원 싱크** · 분리 영상·음원 세그먼트 정렬, 필요한 경우 H.264 호환 변환, 호환 AAC 스트림 보존 및 완료 안내 간소화.
+- VP9 부분 수신·변환은 로컬 검증했으며 iOS 4K 변환 및 AV1 실제 변환은 별도 확인이 필요합니다.
 
 ### v1.2.0 업데이트 (2026.12.12)
 
@@ -210,7 +220,7 @@ iPhone에 a-Shell mini를 설치하고 단축어를 추가하세요. 이름은 �
 | `scripts/validate_manifest.py` | JSON 형식, 버전 코드, iCloud URL을 배포 전 검사 |
 | `.github/workflows/publish-pages.yml` | PR에서 JSON 검사, main 병합 뒤 GitHub Pages 자동 배포 |
 
-> **현재 공개 버전:** YouTube Downloader **v1.2.0**, 인스타 미디어 다운로드 **v1.1.3**, 틱톡 다운로드 **v1.0.0**. 공개 제품은 `published`로 등록되어 있습니다. 설치 환경은 iPhone + a-Shell mini이며, 기기별 최초 실행 검증은 별도로 권장합니다.
+> **현재 공개 버전:** YouTube Downloader **v1.2.1**, 인스타 미디어 다운로드 **v1.1.3**, 틱톡 다운로드 **v1.0.0**. 공개 제품은 `published`로 등록되어 있습니다. 설치 환경은 iPhone + a-Shell mini이며, 기기별 최초 실행 검증은 별도로 권장합니다.
 
 ## 처음 설정할 때
 
