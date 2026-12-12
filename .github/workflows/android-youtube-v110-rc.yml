@@ -1,0 +1,74 @@
+name: Android YouTube v1.1.0 RC offline checks
+on:
+  push:
+    branches: [android-youtube-v110-rc001]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install FFmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - name: Compile and verify installer payloads
+        run: |
+          python -m py_compile android/youtube-v110/mdx_engine.py android/youtube-v110/mdx_app.py
+          python - <<'PY'
+          import base64,hashlib,json,pathlib,re,subprocess,tempfile
+          root=pathlib.Path('android/youtube-v110')
+          html=pathlib.Path('docs/android/youtube/preview/index.html').read_text()
+          fs=json.loads(re.search(r'const files=(.*?);\nconst opener=',html,re.S)[1])
+          for f in fs:
+              b=base64.b64decode(f['data'],validate=True)
+              assert b==(root/f['name']).read_bytes()
+              assert hashlib.sha256(b).hexdigest()==f['sha']
+          o=json.loads(re.search(r'const opener=(.*?);\nconst marker=',html,re.S)[1])
+          b=base64.b64decode(o['data'],validate=True)
+          assert hashlib.sha256(b).hexdigest()==o['sha']
+          with tempfile.NamedTemporaryFile() as f:
+              f.write(b);f.flush();subprocess.run(['bash','-n',f.name],check=True)
+          print('PASS installer payloads and bash syntax')
+          PY
+          python android/youtube-v110/mdx_app.py --selftest
+      - name: Real FFmpeg incompatible source and copy tests
+        run: |
+          python - <<'PY'
+          import sys, pathlib, subprocess, json, datetime, uuid
+          sys.path.insert(0,'android/youtube-v110')
+          import mdx_engine as e
+          def cmd(*a): subprocess.run(a,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+          def run(v,a,allow,kind):
+              e.mdx_job=e.mdx_jobs/uuid.uuid4().hex;e.mdx_job.mkdir()
+              e.mdx_files=[];e.mdx_warnings=[];e.mdx_allow_transcode=allow;e.mdx_active_request={'mdx_mode':'video'}
+              e.mdx_expected_duration=2
+              e.mdx_selected={'mdx_video':{'format_id':'v'},'mdx_audio':{'format_id':'a'}}
+              video=e.mdx_job/('v.'+('webm' if v=='libvpx-vp9' else 'mp4'))
+              audio=e.mdx_job/('a.'+('webm' if a=='libopus' else 'm4a'))
+              cmd('ffmpeg','-v','error','-y','-f','lavfi','-i','testsrc2=size=320x180:rate=30','-t','2','-c:v',v,'-pix_fmt','yuv420p',str(video))
+              cmd('ffmpeg','-v','error','-y','-f','lavfi','-i','sine=frequency=440:sample_rate=48000','-t','2','-c:a',a,str(audio))
+              e.mdx_paths={'v':video,'a':audio}
+              info={'duration':2,'title':'fixture','uploader':'fixture','webpage_url':'https://www.youtube.com/watch?v=TEST0000001'}
+              if kind=='deny':
+                  try: e.mdx_media('video',info,datetime.datetime.now().astimezone(),'test')
+                  except e.mdx_Error as exc: assert 'YT-MEDIA-703' in str(exc)
+                  else: raise AssertionError('unapproved conversion')
+                  assert video.exists() and audio.exists() and not (e.mdx_job/'test.mp4').exists()
+                  return
+              e.mdx_media('video',info,datetime.datetime.now().astimezone(),'test')
+              output=e.mdx_job/'test.mp4'
+              p=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',str(output)]))
+              streams={s['codec_type']:s for s in p['streams']}
+              assert streams['video']['codec_name']=='h264' and streams['video']['pix_fmt']=='yuv420p' and streams['audio']['codec_name']=='aac'
+              assert streams['video']['width']==320 and streams['video']['height']==180
+              q=e.mdx_files[0]['mdx_quality'];assert q['video_method']==kind
+              cmd('ffmpeg','-v','error','-i',str(output),'-f','null','-')
+          run('libvpx-vp9','libopus',True,'transcode')
+          run('libvpx-vp9','libopus',False,'deny')
+          run('libx264','aac',True,'stream_copy')
+          print('PASS incompatible conversion, deny, and stream copy')
+          PY
