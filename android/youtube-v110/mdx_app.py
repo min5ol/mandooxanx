@@ -312,16 +312,14 @@ def preview_selection(job,items):
     if choice==0: return items
     # Android built-in viewer opens a numbered contact sheet; checkbox selection follows.
     try:
-        from PIL import Image, ImageOps, ImageDraw
-        cols=min(3,len(items)); w,h=240,280
-        canvas=Image.new('RGB',(cols*w,((len(items)+cols-1)//cols)*h),'white')
-        draw=ImageDraw.Draw(canvas)
-        for j,(src,_,item) in enumerate(items):
-            with Image.open(src) as im:
-                im=ImageOps.exif_transpose(im).convert('RGB')
-                im.thumbnail((w-12,h-32)); x=(j%cols)*w; y=(j//cols)*h
-                canvas.paste(im,(x+(w-im.width)//2,y+6)); draw.text((x+12,y+h-20),str(item['mdx_photo_number']),fill='black')
-        preview=job/'mdx_android_preview.jpg'; canvas.save(preview,quality=85)
+        cols=min(3,len(items)); rows=(len(items)+cols-1)//cols
+        with tempfile.TemporaryDirectory(dir=job,prefix='mdx_preview_') as tmp:
+            tmp=Path(tmp)
+            for j,(src,_,item) in enumerate(items,1):
+                subprocess.run(['ffmpeg','-v','error','-nostdin','-y','-i',str(src),'-vf','scale=228:248:force_original_aspect_ratio=decrease,pad=240:260:(ow-iw)/2:(oh-ih)/2:color=white','-frames:v','1',str(tmp/f'{j:03d}.jpg')],check=True,timeout=45)
+            preview=job/'mdx_android_preview.jpg'
+            subprocess.run(['ffmpeg','-v','error','-nostdin','-y','-start_number','1','-i',str(tmp/'%03d.jpg'),'-vf',f'tile={cols}x{rows}:padding=4:margin=4:color=white','-frames:v','1',str(preview)],check=True,timeout=60)
+        print('미리보기 순서 (왼쪽 위부터): '+ ' / '.join(map(str,ids)),flush=True)
         if sheet('사진 선택',['미리보기 열기','번호로 선택하기'])==0:
             subprocess.run(['termux-open','--view',str(preview)],check=True,timeout=30)
             sheet('미리보기를 확인한 후 돌아와 주세요.',['사진 선택하기'])
@@ -346,11 +344,65 @@ def error_ui(result):
             clipboard(str(result.get('mdx_error_report') or code))
     except Cancel: pass
 
+# Android-only update notice. No automatic execution or package download.
+from urllib.request import Request, build_opener, HTTPRedirectHandler
+import json, re
+UPDATE_URL = 'https://min5ol.github.io/mandooxanx/android/youtube/updates.json'
+INSTALL_URL = 'https://min5ol.github.io/mandooxanx/android/youtube/'
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self,*args,**kwargs): return None
+
+def update_candidate(data,revision):
+    if not isinstance(data,dict): return None
+    if data.get('schema')!=1 or data.get('product')!='youtube_downloader' or data.get('platform')!='android' or data.get('channel') not in ('preview','stable'): return None
+    version=data.get('version'); code=data.get('version_code')
+    if not isinstance(version,str) or not re.fullmatch(r'(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})',version): return None
+    major,minor,patch=map(int,version.split('.'))
+    if type(code) is not int or code!=major*1000000+minor*1000+patch or code<1001000: return None
+    rev=data.get('revision'); build=data.get('build')
+    if type(rev) is not int or not 1<=rev<=999 or (code==1001000 and rev<=revision): return None
+    if data.get('install_url')!=INSTALL_URL: return None
+    if data['channel']=='preview': return None  # stable installations do not accept preview builds
+    if data['channel']=='stable' and build=='release': return version
+    return None
+
+def fetch_update(revision, opener=None):
+    try:
+        client=opener or build_opener(NoRedirect())
+        req=Request(UPDATE_URL,headers={'Accept':'application/json','Cache-Control':'no-cache','User-Agent':'MANDOO-STUDIO-Android/1.1'})
+        with client.open(req,timeout=4) as response:
+            if response.geturl()!=UPDATE_URL: return None
+            raw=response.read(8193)
+        if len(raw)>8192: return None
+        return update_candidate(json.loads(raw),revision)
+    except Exception: return None
+
+def offer_update(menu,revision,fetch=fetch_update,launch=None):
+    build=fetch(revision)
+    if not build: return False
+    print(f'새 버전 {build.upper()}이 있어요. 업데이트 후 같은 링크를 다시 공유해 주세요.',flush=True)
+    try:
+        choice=menu.sheet(f'새 버전 v{build}이 있어요.', ['업데이트 하기','나중에'])
+    except menu.Cancel: return False
+    if choice!=0: return False
+    try:
+        if launch is None:
+            import subprocess
+            subprocess.run(['termux-open-url',INSTALL_URL],check=True,timeout=15)
+        else: launch(INSTALL_URL)
+        return True
+    except Exception:
+        print('업데이트 페이지를 열지 못했어요. 기존 버전으로 계속 진행해요.',flush=True)
+        return False
+
+
+
 def run(root,shared=None):
     root.mkdir(parents=True,exist_ok=True)
     with (root/'mdx_alpha.lock').open('a+b') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         engine=load_engine()
+        if offer_update(sys.modules[__name__],0): return 0
         sp=root/'mdx_settings.json'
         if shared is None:
             choice=sheet('무엇을 할까요?',ENTRY)
