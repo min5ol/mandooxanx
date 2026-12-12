@@ -1,18 +1,18 @@
 {
   "schema": 1,
-  "published_at": "2026-12-10",
+  "published_at": "2026-12-12",
   "shortcuts": {
     "youtube_downloader": {
       "name": "YouTube Downloader",
       "status": "published",
-      "version": "1.1.0",
-      "version_code": 1001000,
-      "install_url": "https://www.icloud.com/shortcuts/219734a165a443178ef31e03231f791c",
+      "version": "1.2.0",
+      "version_code": 1002000,
+      "install_url": "https://www.icloud.com/shortcuts/7d4fa4f0085341d8987df885b64fdae8",
       "notes": [
-        "항상 최고화질·항상 날짜·항상 호환 변환 설정, 설정 초기화 및 링크 직접 입력 추가",
-        "공유 시트에서 실행한 영상·Shorts로 복귀, 사진 앱 직접 저장 및 장시간·대용량 처리 개선",
-        "호환 H.264·HEVC/HDR 보존 우선, 변환 동의, 저장 공간 검사 및 조건부 이어받기·소스 재사용",
-        "MANDOO STUDIO Console UI 1.0, 실측 품질·완료 알림, 오류 원인·해결 방법 및 제보 정보 개선"
+        "공개 커뮤니티 사진 전체·개별 선택 저장, 고화질 후보 비교 및 게시 날짜 확인",
+        "영상 구간 부분 다운로드(HTTPS Range·지원 HLS), 공개 라이브 1~60분 녹화",
+        "제작자 등록·자동 생성 자막 SRT·VTT·TXT 저장, 실제 제공 언어 선택(자동 번역 제외)",
+        "저장 공간 판단·임시 파일 정리·프레임 타임스탬프·오류 진단·실행 및 복귀 안정성 개선"
       ],
       "detail_url": "https://app.notion.com/p/41e672d9690b812a9658e32d6458de5a",
       "required": false
