@@ -183,7 +183,7 @@ def decode_choice(data, labels):
     code=dialog_int(data.get('code'))
     idx=dialog_int(data.get('index'))
     text=data.get('text')
-    if code == -2 or (code in (-1,0) and idx == -1 and text in ('',None)):
+    if code == -2 or (code in (-1,0) and idx in (None,-1) and text in ('',None)):
         raise Cancel()
     if code not in (-1,0) or idx is None or not 0<=idx<len(labels) or text != labels[idx]:
         raise ValueError('Invalid sheet response: '+dialog_meta(data,sheet_mode=True))
@@ -194,7 +194,7 @@ def decode_choice(data, labels):
 def sheet(title, labels):
     print('\n'+title,flush=True)
     options=labels+['취소']
-    data=json.loads(api('termux-dialog','sheet','-t',title,'-v',','.join(options),timeout=600))
+    data=json.loads(api('termux-dialog','radio','-t',title,'-v',','.join(options),timeout=600))
     print('[DIALOG] '+dialog_meta(data,sheet_mode=True),flush=True)
     return decode_choice(data,options)
 
@@ -216,13 +216,13 @@ def ask(title,default=''):
     return decode_text(json.loads(api(*args,timeout=600))).strip() or default
 
 def alert(title,message=''):
-    try: sheet(title+('\n\n'+message if message else ''),['확인'])
-    except Cancel: pass
+    print(title+'\n'+message,flush=True)
+    api('termux-dialog','confirm','-t',title,'-i',message or '확인',timeout=600)
 
 def select_many(ids):
     labels=['사진 '+str(n) for n in ids]
     obj=json.loads(api('termux-dialog','checkbox','-t','저장할 항목을 선택하세요.','-v',','.join(labels),timeout=240))
-    if dialog_int(obj.get('code'))==-2: raise Cancel()
+    if dialog_int(obj.get('code'))==-2 or (dialog_int(obj.get('code')) in (-1,0) and not obj.get('values')): raise Cancel()
     if dialog_int(obj.get('code')) not in (-1,0) or not isinstance(obj.get('values'),list): raise RuntimeError('선택 결과 확인 실패')
     out=[]
     for item in obj['values']:
@@ -450,7 +450,8 @@ def offer_update(menu,revision,fetch=fetch_update,launch=None):
     build=fetch(revision)
     if not build: return False
     version,changes=build
-    prompt=f'새 버전 v{version}이 있어요.'+('\n\n'+changes if changes else '')+'\n\n지금 업데이트 할까요?'
+    if changes: alert(f'새 버전 v{version}이 있어요.',changes)
+    prompt=f'새 버전 v{version}이 있어요. 지금 업데이트 할까요?'
     try:
         choice=menu.sheet(prompt,['업데이트 하기','나중에'])
     except menu.Cancel: return False
@@ -498,6 +499,7 @@ def run(root,shared=None):
         if result.get('mdx_status') not in ('ready','select'): raise ValueError('결과 상태 확인 실패')
         items=safe_items(job,result)
         if not items: raise RuntimeError('저장할 파일이 없어요.')
+        if len({str(m) for _,m,_ in items})!=len(items): raise ValueError('저장 마커 중복')
         mode=req['mdx_mode']
         expected=2 if mode=='both' else int(result.get('mdx_expected_count') or (len(items) if mode=='community' else 1))
         if result.get('mdx_status')=='select':
@@ -516,9 +518,10 @@ def run(root,shared=None):
             state,info=save_item(job,src,idx,folders[kind],backend)
             item['mdx_save_state']=state
             if state=='saved':
+                item.pop('mdx_save_error',None)
                 marker.touch(); saved.append(label)
             else:
-                unknown.append(label); item['mdx_save_error']='YT-SAVE-802'
+                unknown.append(label); item['mdx_save_error']='YT-SAVE-803'
             atomic(job/'mdx_result.json',result)
         full=len(saved)==expected and not unknown
         result.update(mdx_files=[i for _,_,i in items],mdx_status='ready',mdx_expected_count=expected,mdx_selection_required=False)
