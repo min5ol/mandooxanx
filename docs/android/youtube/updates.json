@@ -3,9 +3,15 @@
   "product": "youtube_downloader",
   "platform": "android",
   "channel": "stable",
-  "version": "1.0.0",
-  "version_code": 1000000,
-  "revision": 3,
+  "version": "1.1.0",
+  "version_code": 1001000,
+  "revision": 4,
   "build": "release",
-  "install_url": "https://min5ol.github.io/mandooxanx/android/youtube/"
+  "install_url": "https://min5ol.github.io/mandooxanx/android/youtube/",
+  "changes": [
+    "iOS와 같은 8종 저장 기능: 자막·영상 구간·커뮤니티 사진·공개 라이브 녹화 추가",
+    "4K 구간 추출 후보 통합 비교 및 부분 수신 개선",
+    "편집 앱 호환 변환 복원: H.264·AAC MP4, 지원 기기 하드웨어 가속 및 CPU 최적화",
+    "항상 변환 허용, 직접 실행 위젯, 임시 파일 정리·구성요소 복구, 완료·오류 안내 개선"
+  ]
 }
