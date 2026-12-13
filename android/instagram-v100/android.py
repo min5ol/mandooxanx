@@ -155,48 +155,117 @@ def wait_port(port,proc):
         except OSError: time.sleep(.15)
     return False
 
+def ws_probe(port):
+    # Verify HTTP upgrade and the first RFB bytes, not only the TCP listen socket.
+    key=base64.b64encode(os.urandom(16)).decode()
+    req=(f'GET /websockify HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n'
+         'Upgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\n'
+         f'Sec-WebSocket-Key: {key}\r\nSec-WebSocket-Protocol: binary\r\n'
+         f'Origin: http://127.0.0.1:{port}\r\n\r\n')
+    with socket.create_connection(('127.0.0.1',port),timeout=5) as s:
+        s.settimeout(5)
+        s.sendall(req.encode('ascii'))
+        with s.makefile('rb') as f:
+            if b' 101 ' not in f.readline(1024): return False
+            headers={}
+            for _ in range(40):
+                line=f.readline(4096)
+                if line==b'\r\n':break
+                if b':' not in line:return False
+                k,v=line.split(b':',1); headers[k.lower()]=v.strip()
+            expected=base64.b64encode(hashlib.sha1((key+'258EAFA5-E914-47DA-95CA-C5AB0DC85B11').encode()).digest())
+            if headers.get(b'sec-websocket-accept')!=expected:return False
+            header=f.read(2)
+            if len(header)!=2 or header[0]&15!=2 or header[1]&128:return False
+            size=header[1]&127
+            if size==126:size=int.from_bytes(f.read(2),'big')
+            elif size==127:size=int.from_bytes(f.read(8),'big')
+            if not 1<=size<=65536:return False
+            return f.read(size).startswith(b'RFB ')
+
 def browser_auth(logout=False, attempted_setup=False):
     if logout and not profile().exists(): return 'verified'
-    firefox=shutil.which('firefox') or shutil.which('firefox-esr'); xvnc=shutil.which('Xvnc'); passwd=shutil.which('vncpasswd') or shutil.which('tigervncpasswd'); proxy=shutil.which('websockify'); novnc=Path(__file__).resolve().parent/'novnc'
+    firefox=shutil.which('firefox') or shutil.which('firefox-esr')
+    xvnc=shutil.which('Xvnc')
+    passwd=shutil.which('vncpasswd') or shutil.which('tigervncpasswd')
+    proxy=shutil.which('websockify')
+    base=Path(__file__).resolve().parent
+    novnc=base/'novnc'
+    if not (novnc/'vnc.html').is_file():
+        previous=base.parent/'instagram-v100-alpha002'/'novnc'
+        if (previous/'vnc.html').is_file():novnc=previous
     if not all((firefox,xvnc,passwd,proxy)) or not (novnc/'vnc.html').is_file():
         if not attempted_setup and ui.choose('최초 로그인에 필요한 브라우저 구성요소를 설치할까요?',['설치하기'])==0:
-            subprocess.run(['bash',str(Path(__file__).resolve().parent/'setup-auth.sh')],check=True,timeout=1800)
-            return browser_auth(logout, True)
+            subprocess.run(['bash',str(base/'setup-auth.sh')],check=True,timeout=1800)
+            return browser_auth(logout,True)
         raise E.MdxError('MDX_AUTH_UI_UNAVAILABLE')
+    try: existing=bool(mdx_browser_cookies().get('sessionid'))
+    except (OSError,sqlite3.Error): existing=None
+    if existing is not None and existing!=logout:
+        return 'verified'
     profile().mkdir(mode=0o700,exist_ok=True); os.chmod(profile(),0o700)
     (profile()/'user.js').write_text('user_pref("signon.rememberSignons", false);\nuser_pref("datareporting.healthreport.uploadEnabled", false);\nuser_pref("browser.shell.checkDefaultBrowser", false);\n')
     display=next((i for i in range(91,120) if not (Path(os.environ.get('TMPDIR','/tmp'))/f'.X{i}-lock').exists()),None)
-    if display is None: raise E.MdxError('MDX_AUTH_UI_UNAVAILABLE')
+    if display is None:raise E.MdxError('MDX_AUTH_UI_UNAVAILABLE')
     rfb,web=free_port(),free_port()
-    while web==rfb: web=free_port()
+    while web==rfb:web=free_port()
     password=secrets.token_urlsafe(6)[:8]; secret=E.AUTH/('vnc-'+uuid.uuid4().hex)
     p=run([passwd,'-f'],timeout=5,input=(password+'\n').encode(),capture_output=True)
-    if not p or p.returncode!=0 or not p.stdout: raise E.MdxError('MDX_AUTH_UI_UNAVAILABLE')
+    if not p or p.returncode!=0 or not p.stdout:raise E.MdxError('MDX_AUTH_UI_UNAVAILABLE')
     fd=os.open(secret,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
-    with os.fdopen(fd,'wb') as f: f.write(p.stdout)
+    with os.fdopen(fd,'wb') as f:f.write(p.stdout)
     x=browser=ws=None
+    stage='Xvnc'
+    def note(s):print('[AUTH] '+s,flush=True)
+    def fail():
+        codes=' '.join(name+'='+str(proc.poll() if proc else 'not_started') for name,proc in [('Xvnc',x),('proxy',ws),('Firefox',browser)])
+        note('FAIL '+stage+' '+codes)
+        ui.alert('Instagram 인증 화면 연결 실패','단계: '+stage+'\n'+codes+'\n이 화면을 캡처해 제보해 주세요.')
+        raise E.MdxError('MDX_AUTH_INTERRUPTED')
     try:
+        note('Xvnc START')
         x=subprocess.Popen([xvnc,':'+str(display),'-localhost','yes','-rfbport',str(rfb),'-SecurityTypes','VncAuth','-PasswordFile',str(secret),'-geometry','720x1100','-depth','24','-nolisten','tcp'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-        if not wait_port(rfb,x): raise E.MdxError('MDX_AUTH_UI_UNAVAILABLE')
-        env=dict(os.environ,DISPLAY=':'+str(display),MOZ_ENABLE_WAYLAND='0')
-        # GTK Firefox runs in a dedicated X display, not the user's Android Chrome process.
-        browser=subprocess.Popen([firefox,'--no-remote','--profile',str(profile()),'--kiosk','https://www.instagram.com/' if logout else 'https://www.instagram.com/accounts/login/'],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        if not wait_port(rfb,x):fail()
+        note('Xvnc PASS')
+        stage='websockify'
         ws=subprocess.Popen([proxy,'--web',str(novnc),'127.0.0.1:'+str(web),'127.0.0.1:'+str(rfb)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-        if not wait_port(web,ws): raise E.MdxError('MDX_AUTH_UI_UNAVAILABLE')
-        url=f'http://127.0.0.1:{web}/vnc.html?autoconnect=true&resize=scale'
-        print('Instagram 공식 웹 인증 화면 · 기기 내부 연결',flush=True)
-        ui.alert('Instagram 공식 로그인 화면','연결 암호: '+password+'\nInstagram 비밀번호가 아니에요. 브라우저에서 인증 후 최근 앱으로 Termux에 돌아오세요.')
-        run(['termux-open-url',url],timeout=15,capture_output=True)
-        while True:
-            try: ui.choose('브라우저 인증을 마쳤나요?',['완료 확인'])
-            except ui.Cancel:return 'cancel'
-            try: present=bool(mdx_browser_cookies().get('sessionid'))
-            except (OSError,sqlite3.Error): present=None
-            if present is not None and present!=logout: return 'verified'
-            ui.alert('세션 상태를 아직 확인하지 못했어요.','브라우저에서 인증을 마친 후 다시 확인해 주세요.')
-            if browser.poll() is not None: raise E.MdxError('MDX_AUTH_INTERRUPTED')
+        if not wait_port(web,ws):fail()
+        note('websockify PASS')
+        stage='WebSocket/RFB'
+        for _ in range(3):
+            try:
+                if ws_probe(web):break
+            except (OSError,ValueError):pass
+            time.sleep(.5)
+        else:fail()
+        note('WebSocket/RFB PASS')
+        stage='Firefox'
+        env=dict(os.environ,DISPLAY=':'+str(display),MOZ_ENABLE_WAYLAND='0')
+        browser=subprocess.Popen([firefox,'--no-remote','--profile',str(profile()),'--kiosk','https://www.instagram.com/' if logout else 'https://www.instagram.com/accounts/login/'],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        time.sleep(2)
+        if browser.poll() is not None:fail()
+        note('Firefox RUNNING')
+        # Pin every connection setting to this ephemeral local instance.
+        url=f'http://127.0.0.1:{web}/vnc.html?autoconnect=1&resize=scale&encrypt=0&host=127.0.0.1&port={web}&path=websockify&reconnect=1'
+        ui.alert('Instagram 공식 로그인 화면','연결 암호: '+password+'\nInstagram 비밀번호가 아니에요.\n브라우저에서 인증을 마치면 자동 확인해요. 최근 앱에서 Termux로 돌아오세요.')
+        stage='Open Chrome'
+        p=run(['termux-open-url',url],timeout=15,capture_output=True)
+        if not p or p.returncode!=0:fail()
+        # No competing termux-dialog while Chrome is in the foreground.
+        stage='Browser session'
+        note('WAIT_LOGIN (10 minutes maximum; Ctrl+C cancels)')
+        deadline=time.monotonic()+600
+        while time.monotonic()<deadline:
+            if any(proc.poll() is not None for proc in (x,ws,browser)):fail()
+            try:present=bool(mdx_browser_cookies().get('sessionid'))
+            except (OSError,sqlite3.Error):present=None
+            if present is not None and present!=logout:
+                note('SESSION PASS');return 'verified'
+            time.sleep(1)
+        note('TIMEOUT');return 'cancel'
+    except KeyboardInterrupt:return 'cancel'
     finally:
-        stop(browser); stop(ws); stop(x); secret.unlink(missing_ok=True)
+        stop(browser);stop(ws);stop(x);secret.unlink(missing_ok=True)
 
 class MdxSessionManager:
     @staticmethod

@@ -5,12 +5,12 @@
   "channel": "preview",
   "version": "1.0.0",
   "version_code": 1000000,
-  "revision": 2,
-  "build": "alpha.002",
+  "revision": 3,
+  "build": "alpha.003",
   "install_url": "https://min5ol.github.io/mandooxanx/android/instagram/preview/",
   "changes": [
-    "Google Play Termux 웹 설치 체계",
-    "Android 기본 메뉴 및 SAF 저장",
-    "YouTube 공유 실행기 공존"
+    "noVNC WebSocket/RFB 사전 연결 확인",
+    "Chrome 인증 중 중복 완료 팝업 제거 및 세션 자동 확인",
+    "프로세스 종료 단계 진단 추가"
   ]
 }

@@ -11,7 +11,7 @@ LINK=re.compile(r'https://(?:(?:www|m)\.)?instagram\.com/[^\s<>"\']+|https://(?:
 from mdx_ui import Cancel, choose, ask as read_text, alert, select_many
 INSTALL_URL='https://min5ol.github.io/mandooxanx/android/instagram/preview/'
 UPDATE_URL=INSTALL_URL+'updates.json'
-REVISION=2
+REVISION=3
 
 def clipboard_get():
     s=a.api('termux-clipboard-get')

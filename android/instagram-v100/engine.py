@@ -51,7 +51,7 @@ class MdxShareResolutionError(MdxError):
 
 # Error information is separate from the private traceback. All fields in
 # mdx_support_report are safe to copy: no URL, caption, username or cookies.
-MDX_BUILD = 'ig-android-100-alpha.002'
+MDX_BUILD = 'ig-android-100-alpha.003'
 MDX_VERSION = '1.0.0'
 SETTINGS = ROOT / 'mdx_settings.json'
 import hashlib

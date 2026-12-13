@@ -1,9 +1,9 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# MDX_INSTAGRAM_ALPHA002_ROUTER
+# MDX_INSTAGRAM_ALPHA003_ROUTER
 set -eu
-root="$HOME/mdx_studio/mdx_installers/instagram-v100-alpha002"
-prev="$HOME/bin/termux-url-opener.mdx-instagram-alpha002-prev.bak"
-marker='https://min5ol.github.io/mandooxanx/android/instagram/preview/#install-instagram-v100-alpha002'
+root="$HOME/mdx_studio/mdx_installers/instagram-v100-alpha003"
+prev="$HOME/bin/termux-url-opener.mdx-instagram-alpha003-prev.bak"
+marker='https://min5ol.github.io/mandooxanx/android/instagram/preview/#install-instagram-v100-alpha003'
 arg="${1:-}"
 if [[ "$arg" == "$marker" ]]; then exec bash "$root/launch.sh" --install; fi
 case "$arg" in
