@@ -81,7 +81,7 @@ jobs:
           sys.path.insert(0,'android/youtube-v110')
           import mdx_app as a
           import mdx_engine as e
-          assert a.BUILD==e.MDX_BUILD=='yt-android-110-rc.002'
+          assert a.BUILD==e.MDX_BUILD=='yt-android-110-rc.003'
           def choose(seq):
               it=iter(seq)
               return lambda *_:next(it)
@@ -145,4 +145,40 @@ jobs:
                   chosen=a.preview_selection(job,items,result)
               assert not errors and [i[2]['mdx_photo_number'] for i in chosen]==[2]
           print('PASS all 8 modes, completion states, journal idempotency and local picker')
+          PY
+
+      - name: 4K clip routing and encoder regression
+        run: |
+          python - <<'PY'
+          import sys,subprocess,tempfile,pathlib,json
+          from unittest.mock import patch
+          sys.path.insert(0,'android/youtube-v110')
+          import mdx_engine as e
+          def fmt(id,proto,w,h,v,a,fps=30):
+              return dict(format_id=id,protocol=proto,width=w,height=h,vcodec=v,acodec=a,fps=fps,dynamic_range='SDR',url='https://example.googlevideo.com/test',tbr=18000)
+          low=fmt('low','https',1920,1080,'avc1','mp4a')
+          high=fmt('high','m3u8_native',3840,2160,'av01','none')
+          aud=fmt('aud','m3u8_native',0,0,'none','mp4a')
+          info={'formats':[low,high,aud]}
+          e.mdx_allow_transcode=True
+          assert e.mdx_clip_routes(info,2160)==(['hls'],(2160,30))
+          assert e.mdx_clip_routes(info,1080)==(['range'],(1080,30))
+          assert e.mdx_clip_routes(info,0)==(['hls'],(2160,30))
+          e.mdx_allow_transcode=False
+          assert e.mdx_clip_routes(info,2160)==(['range'],(1080,30))
+          e.mdx_allow_transcode=True
+          info['formats'].append(fmt('range4k','https',3840,2160,'vp9','none'))
+          assert e.mdx_clip_routes(info,2160)==(['range','hls'],(2160,30))
+          assert 'veryfast' in e.mdx_clip_encode_args(high)
+          args=['-vf','format=yuv420p','-c:v','libx264','-preset','veryfast','-profile:v','high','-pix_fmt','yuv420p','-b:v','40000000']
+          hw=e.mdx_android_hw_args(args)
+          assert 'h264_mediacodec' in hw and 'nv12' in hw and '-preset' not in hw
+          with tempfile.TemporaryDirectory() as d:
+              out=pathlib.Path(d)/'clip.mp4'
+              subprocess.run(['ffmpeg','-v','error','-y','-f','lavfi','-i','testsrc2=size=3840x2160:rate=30','-frames:v','15',*e.mdx_clip_encode_args(high),str(out)],check=True,timeout=120)
+              probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',str(out)]))
+              v=probe['streams'][0]
+              assert (v['width'],v['height'],v['codec_name'],v['pix_fmt'],v['avg_frame_rate'])==(3840,2160,'h264','yuv420p','30/1')
+              subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(out),'-f','null','-'],check=True,timeout=60)
+          print('PASS 4K route ranking, conversion consent, hardware args and real 2160p30 output')
           PY
