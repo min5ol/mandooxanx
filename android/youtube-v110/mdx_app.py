@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""MANDOO STUDIO | Android YouTube v1.1.0 RC.002 | iOS flow adapter."""
+"""MANDOO STUDIO | Android YouTube v1.1.0 RC.003 | iOS flow adapter."""
 import argparse,base64,fcntl,hashlib,importlib.util,json,os,re,selectors,shutil,subprocess,sys,tempfile,time,uuid
 from pathlib import Path
 from urllib.parse import unquote,urlsplit,parse_qs
-BUILD='yt-android-110-rc.002'
+BUILD='yt-android-110-rc.003'
 BASE=Path(__file__).resolve().parent
 ROOT=Path.home()/'mdx_studio_alpha'/'mdx_youtube'
 ENGINE=BASE/'mdx_engine.py'
