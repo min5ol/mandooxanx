@@ -30,9 +30,9 @@ from pathlib import Path
 #         v1.1.5의 안정화된 FFprobe v6, WebKit/EJS 패치,
 #         다운로드/변환/콜백/클립보드 JSON 구조는 그대로 유지.
 # 주의: 클립보드 실제 복사는 단축어 B zone에서 처리.
-MDX_VERSION = '1.1.0-rc.002'
+MDX_VERSION = '1.1.0-rc.003'
 MDX_VERSION_CODE = 1001000
-MDX_BUILD = 'yt-android-110-rc.002'
+MDX_BUILD = 'yt-android-110-rc.003'
 
 # 대외 공개 버전(내부 Python 엔진 버전과 별도로 관리).
 MDX_PUBLIC_VERSION = '1.1.0'
@@ -873,6 +873,8 @@ def mdx_ffmpeg(mdx_args, mdx_duration=0, mdx_task='파일 변환', mdx_wall_limi
                 if mdx_wall_limit and time.monotonic()-mdx_started>mdx_wall_limit:
                     raise mdx_Error('녹화 제한 시간이 초과됐어요. 불완전 파일은 보존해요.\n\n오류 코드: YT-NET-501')
                 mdx_read_progress()
+                if 'h264_mediacodec' in mdx_args and time.monotonic()-mdx_started>30 and not mdx_progress_seen:
+                    raise mdx_Error('하드웨어 인코딩 시작 지연')
                 mdx_code = mdx_process.poll()
                 if mdx_code is not None:
                     break
@@ -1775,7 +1777,7 @@ def mdx_media(mdx_mode, mdx_info, mdx_when, mdx_name):
             mdx_args += [
                 '-vf', mdx_filter,
                 '-c:v', 'libx264',
-                '-preset', 'fast',
+                '-preset', 'veryfast',
                 '-profile:v', 'high',
                 '-pix_fmt', 'yuv420p',
                 '-b:v', str(mdx_bitrate)
@@ -1835,7 +1837,23 @@ def mdx_media(mdx_mode, mdx_info, mdx_when, mdx_name):
     mdx_ui_method = '영상 ' + ('복사' if mdx_copy else 'H.264 변환') if mdx_video else ''
     if mdx_audio:
         mdx_ui_method += (' / ' if mdx_ui_method else '') + ('MP3 변환' if mdx_mode=='mp3' else 'AAC 복사' if mdx_audio_stream.get('codec_name')=='aac' else 'AAC 변환')
-    mdx_ffmpeg(mdx_args, mdx_duration, mdx_task='미디어 파일 생성')
+    if mdx_video and not mdx_copy and mdx_android_hw_probe(mdx_video_stream,mdx_bitrate):
+        hardware_args=mdx_android_hw_args(mdx_args)
+        mdx_ui_method='영상 H.264 하드웨어 변환'+(' / AAC 복사' if mdx_audio and mdx_audio_stream.get('codec_name')=='aac' else '')
+        try:
+            mdx_ffmpeg(hardware_args,mdx_duration,mdx_task='하드웨어 미디어 파일 생성',mdx_wall_limit=max(90,mdx_duration*5+60))
+            test=mdx_probe(mdx_output)
+            if not mdx_android_hw_valid(test,mdx_video_stream): raise ValueError('hardware output format')
+            # Decode the first frames to detect known MediaCodec startup corruption.
+            subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(mdx_output),'-map','0:v:0','-frames:v','12','-f','null','-'],check=True,timeout=30,capture_output=True)
+        except (mdx_Error,ValueError,OSError,subprocess.SubprocessError) as exc:
+            if mdx_error_code(exc,'MEDIA')=='YT-STORAGE-102': raise
+            mdx_log('[mdx_android_hw] fallback='+type(exc).__name__)
+            mdx_output.unlink(missing_ok=True)
+            mdx_ui_method='영상 H.264 소프트웨어 변환'
+            mdx_ffmpeg(mdx_args,mdx_duration,mdx_task='고속 소프트웨어 미디어 파일 생성')
+    else:
+        mdx_ffmpeg(mdx_args, mdx_duration, mdx_task='미디어 파일 생성')
 
     mdx_final = mdx_probe(
         mdx_output, '05  /  완성 파일 검증'
@@ -2666,7 +2684,7 @@ def mdx_check_public_update():
 
 # ========== END MANDOO Update ==========
 
-def mdx_live_candidates(info,limit,diagnostics=False):
+def mdx_live_candidates(info,limit,diagnostics=False,clip=False):
     pool=[]; counts={}; details=[]
     for f in info.get('formats') or []:
         if not isinstance(f,dict): continue
@@ -2678,8 +2696,8 @@ def mdx_live_candidates(info,limit,diagnostics=False):
         if not valid: reasons.append('host_or_scheme')
         if f.get('has_drm'): reasons.append('drm_or_uncertain')
         if proto not in ('m3u8','m3u8_native'): reasons.append('protocol')
-        if v not in ('none','unknown') and not v.startswith(('avc1','avc3','h264','hev1','hvc1','hevc')): reasons.append('video_codec')
-        if a not in ('none','unknown') and not a.startswith(('mp4a','aac')): reasons.append('audio_codec')
+        if v not in ('none','unknown') and not v.startswith(('avc1','avc3','h264','hev1','hvc1','hevc')) and not (clip and mdx_allow_transcode and v.startswith(('vp9','vp09','av01','av1','vp8')) and f.get('dynamic_range') in (None,'SDR')): reasons.append('video_codec')
+        if a not in ('none','unknown') and not a.startswith(('mp4a','aac')) and not (clip and mdx_allow_transcode and a.startswith(('opus','vorbis'))): reasons.append('audio_codec')
         if v!='none' and limit and height and height>limit: reasons.append('quality_limit')
         if v==a=='none': reasons.append('no_stream')
         d={'id':re.sub(r'[^A-Za-z0-9_-]','',str(f.get('format_id','')))[:40],'protocol':key,'host':'allowed' if valid else 'other','vcodec':v[:30],'acodec':a[:30],'size':[w,h],'drm':bool(f.get('has_drm')),'rejected':reasons}
@@ -3042,10 +3060,11 @@ def mdx_hls_clip_plan(rows,total,start,end,exact):
     return chosen
 
 
-def mdx_hls_local_clip(info,when,name,r,limit):
+def mdx_hls_local_clip(info,when,name,r,limit,min_rank=(0,0)):
     global mdx_diagnostic
     start,end=r['mdx_start'],r['mdx_end']; length=end-start; exact=r['mdx_clip_policy']=='exact'
-    candidates,counts,details=mdx_live_candidates(info,limit,diagnostics=True)
+    candidates,counts,details=mdx_live_candidates(info,limit,diagnostics=True,clip=True)
+    candidates=[x for x in candidates if mdx_clip_rank(x[0])>=min_rank]
     diag={'transport':'hls_segments','clip_start':start,'clip_end':end,'protocols':counts,'filters':details,'attempts':[],'streams':[]}
     def record():
         global mdx_diagnostic
@@ -3062,8 +3081,10 @@ def mdx_hls_local_clip(info,when,name,r,limit):
                 if not ended or abs(total-float(info.get('duration') or 0))>max(2,total*.02): raise ValueError('hls_not_complete_vod')
                 chosen=mdx_hls_clip_plan(rows,total,start,end,exact); plans.append((f,rows,chosen,version))
             vc=str(v.get('vcodec') or ''); ac=str((a or v).get('acodec') or '')
-            if exact and not mdx_allow_transcode: raise mdx_Error('정확한 구간 변환 동의가 필요해요.\n\n오류 코드: YT-MEDIA-703')
-            if exact and v.get('dynamic_range') not in (None,'SDR'): raise mdx_Error('HDR 재인코딩 미지원.\n\n오류 코드: YT-MEDIA-703')
+            copyv=not exact and vc.startswith(('avc1','avc3','h264','hev1','hvc1','hevc'))
+            copya=not exact and ac.startswith(('mp4a','aac'))
+            if (not copyv or not copya) and not mdx_allow_transcode: raise mdx_Error('구간 호환 변환 동의가 필요해요.\n\n오류 코드: YT-MEDIA-703')
+            if not copyv and v.get('dynamic_range') not in (None,'SDR'): raise mdx_Error('HDR 재인코딩 미지원.\n\n오류 코드: YT-MEDIA-703')
             if not exact and a and abs(plans[0][2][0][0]-plans[1][2][0][0])>.12: raise ValueError('hls_unaligned_copy')
             args=[]; attempt['phase']='segments'; record(); diag['streams']=[]
             for j,(f,rows,chosen,version) in enumerate(plans):
@@ -3084,15 +3105,17 @@ def mdx_hls_local_clip(info,when,name,r,limit):
                 args+=['-i',str(path)]
             out=mdx_job/(name+f'_hls_clip_{index}.mp4'); attempt['phase']='ffmpeg'; record()
             args+=['-t',str(length),'-map','0:v:0','-map','1:a:0' if a else '0:a:0']
-            if exact: args+=['-c:v','libx264','-preset','fast','-b:v',str(max(1000000,int((v.get('vbr') or v.get('tbr') or 12000)*1000))),'-pix_fmt','yuv420p','-fps_mode:v','passthrough','-c:a','aac','-b:a','256k']
-            else: args+=['-c','copy']+(['-tag:v','hvc1'] if vc.startswith(('hev1','hvc1','hevc')) else [])
+            if copyv: args+=['-c:v','copy']+(['-tag:v','hvc1'] if vc.startswith(('hev1','hvc1','hevc')) else [])
+            else: args+=mdx_clip_encode_args(v)
+            args+=['-c:a','copy'] if copya else ['-c:a','aac','-b:a','256k']
             args+=['-avoid_negative_ts','make_zero']+mdx_metadata(info,when)+[str(out)]
-            mdx_ffmpeg(args,length,'HLS 구간 부분 다운로드',mdx_wall_limit=max(120,length*5+90))
+            mdx_ffmpeg(args,length,'HLS 구간 부분 다운로드',mdx_wall_limit=max(120,length*(20 if not copyv else 5)+90))
             attempt['phase']='verify'; probe=mdx_probe(out); video=next((x for x in probe['streams'] if x.get('codec_type')=='video'),{}); audio=next((x for x in probe['streams'] if x.get('codec_type')=='audio'),{}); actual=float(probe['format']['duration'])
             if video.get('codec_name') not in ('h264','hevc') or audio.get('codec_name')!='aac' or abs(actual-length)>(max(.35,length*.01) if exact else max(5,length*.1)): raise ValueError('hls_output_verification')
             if v.get('width') and video.get('width')!=v['width'] or v.get('height') and video.get('height')!=v['height']: raise ValueError('hls_resolution')
             mdx_add_file(out,'photo',when,probe); attempt['phase']='complete'; record()
             mdx_warnings.append('HLS 부분 수신 · '+('정확한 시간' if exact else '세그먼트 경계 기준 · 시작점 오차 가능'))
+            if not copyv or not copya: mdx_warnings.append('사용자 동의에 따라 구간 호환 변환을 적용했어요.')
             shutil.rmtree(folder); return
         except Exception as e:
             code=mdx_error_code(e,'DOWNLOAD'); attempt.update(error=code,error_class=type(e).__name__,reason=str(e) if isinstance(e,ValueError) and re.fullmatch(r'hls_[a-z_]+',str(e)) else '',ffmpeg=globals().get('mdx_ffmpeg_failure')); record()
@@ -3102,29 +3125,66 @@ def mdx_hls_local_clip(info,when,name,r,limit):
     raise mdx_Error('HLS 구간 수신 또는 검증 실패. 전체 영상으로 대체하지 않았어요.\n\n오류 코드: YT-CLIP-202')
 
 
+def mdx_clip_rank(f):
+    w,h=int(f.get('width') or 0),int(f.get('height') or 0)
+    return (min(w,h) if w and h else 0,float(f.get('fps') or 0))
+
+
+def mdx_clip_range_formats(info,limit):
+    # A route may offer a lower resolution than another route. Filter only
+    # media we can actually save, preserving the user's conversion consent.
+    out=[]
+    for f in info.get('formats') or []:
+        if f.get('protocol')!='https' or f.get('has_drm') or not mdx_media_host(f.get('url')): continue
+        v,a=str(f.get('vcodec') or ''),str(f.get('acodec') or '')
+        if v not in ('none','') and (not mdx_clip_rank(f)[0] or (limit and mdx_clip_rank(f)[0]>limit)): continue
+        if v not in ('none','') and not v.startswith(('avc1','avc3','h264','hev1','hvc1','hevc')):
+            if not mdx_allow_transcode or not v.startswith(('vp9','vp09','av01','av1','vp8')) or f.get('dynamic_range') not in (None,'SDR'): continue
+        if a not in ('none','') and not a.startswith(('mp4a','aac')) and not (mdx_allow_transcode and a.startswith(('opus','vorbis'))): continue
+        out.append(f)
+    return out
+
+
+def mdx_clip_routes(info,limit):
+    candidates,_,_=mdx_live_candidates(info,limit,diagnostics=True,clip=True)
+    hls=max((mdx_clip_rank(x[0]) for x in candidates),default=(0,0))
+    formats=mdx_clip_range_formats(info,limit)
+    has_audio=any(f.get('acodec') not in ('none',None,'') for f in formats)
+    direct=max((mdx_clip_rank(f) for f in formats if f.get('vcodec') not in ('none',None,'')),default=(0,0)) if has_audio else (0,0)
+    best=max(hls,direct)
+    return [name for name,rank in sorted([('range',direct),('hls',hls)],key=lambda x:x[1],reverse=True) if rank==best and rank[0]],best
+
+
+def mdx_clip_encode_args(v):
+    # Preserve dimensions and frame timing, use sufficient bitrate at 4K.
+    w,h=mdx_clip_rank(v)[0],max(int(v.get('width') or 0),int(v.get('height') or 0))
+    fps=float(v.get('fps') or 30)
+    rate=int(max(3000000,min(200000000,w*h*fps*.18),float(v.get('vbr') or v.get('tbr') or 0)*1000))
+    return ['-c:v','libx264','-preset','veryfast','-profile:v','high','-b:v',str(min(rate,200000000)),'-pix_fmt','yuv420p','-fps_mode:v','passthrough']
+
+
 def mdx_remote_clip(info,when,name,r,limit):
     global mdx_diagnostic
-    counts={}
-    for f in info.get('formats') or []:
-        key=str(f.get('protocol') or 'unknown'); counts[key]=counts.get(key,0)+1
-    mdx_diagnostic=json.dumps({'transport':'preflight','protocols':counts,'clip_start':r['mdx_start'],'clip_end':r['mdx_end']})
     total=float(info.get('duration') or 0)
     if total<=0 or r['mdx_end']>total+.05: raise mdx_Error('전체 영상 길이와 구간을 확인해 주세요.\n\n오류 코드: YT-INPUT-001')
-    if counts.get('https'):
-        try: return mdx_range_clip(info,when,name,r,limit)
-        except Exception as e:
-            # Fallback only before actual media reception, never after authorization failures.
-            code=mdx_error_code(e,'DOWNLOAD')
-            if code!='YT-CLIP-201' or (mdx_job/'mdx_clip_quality.json').exists(): raise
-    if counts.get('m3u8_native') or counts.get('m3u8'): return mdx_hls_local_clip(info,when,name,r,limit)
-    raise mdx_Error('지원되는 부분 수신 후보가 없어요. 전체 영상을 다운로드하지 않았어요.\n\n오류 코드: YT-CLIP-201')
+    routes,rank=mdx_clip_routes(info,limit)
+    mdx_diagnostic=json.dumps({'transport':'preflight','routes':routes,'target_height':rank[0],'target_fps':rank[1],'clip_start':r['mdx_start'],'clip_end':r['mdx_end']})
+    if limit and rank[0] and rank[0]<limit:
+        mdx_warnings.append(f'{limit}p 이하의 부분 수신 가능 최고 해상도는 {rank[0]}p예요.')
+    for route in routes:
+        if route=='range':
+            try: return mdx_range_clip(info,when,name,r,limit)
+            except Exception as e:
+                if mdx_error_code(e,'DOWNLOAD')!='YT-CLIP-201' or (mdx_job/'mdx_clip_quality.json').exists() or 'hls' not in routes: raise
+        else: return mdx_hls_local_clip(info,when,name,r,limit,rank)
+    raise mdx_Error('지원되는 부분 수신 후보가 없어요. 전체 영상은 다운로드하지 않았어요. 호환 변환 설정을 확인해 주세요.\n\n오류 코드: YT-CLIP-201')
 
 
 def mdx_range_clip(info,when,name,r,limit):
     global mdx_diagnostic
     start,end=r['mdx_start'],r['mdx_end']; length=end-start; total=float(info.get('duration') or 0)
     if total<=0 or end>total+.05: raise mdx_Error('전체 영상 길이와 구간을 확인해 주세요.\n\n오류 코드: YT-INPUT-001')
-    formats=[f for f in info.get('formats') or [] if f.get('protocol')=='https' and not f.get('has_drm') and mdx_media_host(f.get('url'))]
+    formats=mdx_clip_range_formats(info,limit)
     if not formats: raise mdx_Error('HTTPS 범위 수신 후보가 없어요. 전체 영상은 다운로드하지 않았어요.\n\n오류 코드: YT-CLIP-201')
     try: selected=list(mdx_selector('video',limit,partial=True)({'formats':formats}))
     except mdx_Error as e:
@@ -3147,11 +3207,11 @@ def mdx_range_clip(info,when,name,r,limit):
             args+=['-c:v','copy']
             if vc.startswith(('hev1','hvc1','hevc')): args+=['-tag:v','hvc1']
         else:
-            args+=['-c:v','libx264','-preset','fast','-b:v',str(max(1000000,int((v.get('vbr') or v.get('tbr') or 12000)*1000))),'-pix_fmt','yuv420p','-fps_mode:v','passthrough']
+            args+=mdx_clip_encode_args(v)
         args+=['-c:a','copy'] if copya else ['-c:a','aac','-b:a','256k']
         args+=['-avoid_negative_ts','make_zero']+mdx_metadata(info,when)+[str(out)]
         mdx_space_check(mdx_root,max(32*1048576,int(sum(x.get('tbr') or 0 for x in pair)*1000*length/8)), 'clip_estimate')
-        mdx_ffmpeg(args,length,'구간 부분 다운로드',mdx_wall_limit=max(120,min(7200,length*5+90)))
+        mdx_ffmpeg(args,length,'구간 부분 다운로드',mdx_wall_limit=max(120,min(21600,length*(20 if not copyv else 5)+90)))
         if gateway.failure: raise ValueError(gateway.failure)
         probe=mdx_probe(out,'05  /  구간 검증'); streams=probe['streams']; video=next((x for x in streams if x['codec_type']=='video'),{}); audio=next((x for x in streams if x['codec_type']=='audio'),{})
         actual=float(probe['format']['duration']); wantcodec='hevc' if vc.startswith(('hev1','hvc1','hevc')) and copyv else 'h264'
@@ -3368,7 +3428,7 @@ def mdx_cut(r,when):
         video=next(x for x in item['mdx_media_info']['streams'] if x.get('codec_type')=='video')
         if video.get('color_transfer') in ('smpte2084','arib-std-b67'):
             mdx_files.pop(); raise mdx_Error('HDR은 원본 품질 우선 구간 추출을 사용해 주세요.\n\n오류 코드: YT-MEDIA-703')
-        args=['-i',str(full),'-ss',str(start),'-t',str(length),'-map','0:v:0','-map','0:a:0?','-c:v','libx264','-preset','fast','-b:v',str(int(video.get('bit_rate') or 12000000)),'-pix_fmt','yuv420p','-fps_mode:v','passthrough','-c:a','aac','-b:a','256k']
+        args=['-i',str(full),'-ss',str(start),'-t',str(length),'-map','0:v:0','-map','0:a:0?','-c:v','libx264','-preset','veryfast','-b:v',str(int(video.get('bit_rate') or 12000000)),'-pix_fmt','yuv420p','-fps_mode:v','passthrough','-c:a','aac','-b:a','256k']
     else:
         args=['-ss',str(start),'-i',str(full),'-t',str(length),'-map','0:v:0','-map','0:a:0?','-c','copy','-avoid_negative_ts','make_zero']
     # Do not expose full video as successful clip if processing fails.
@@ -4233,6 +4293,49 @@ def mdx_patch_webkit_navigation():
 def mdx_patch_ejs_navigation():
     return None
 
+def mdx_android_hw_args(args):
+    args=list(args)
+    i=args.index('-c:v'); args[i+1]='h264_mediacodec'
+    for opt in ('-preset','-profile:v'):
+        if opt in args:
+            i=args.index(opt); del args[i:i+2]
+    i=args.index('-pix_fmt'); args[i+1]='nv12'
+    if '-vf' in args:
+        i=args.index('-vf'); args[i+1]=args[i+1].replace('format=yuv420p','format=nv12')
+    return args
+
+
+def mdx_android_hw_valid(probe,source):
+    v=next((x for x in probe.get('streams',[]) if x.get('codec_type')=='video'),{})
+    return v.get('codec_name')=='h264' and v.get('pix_fmt') in ('yuv420p','nv12') and all(v.get(k)==source.get(k) for k in ('width','height'))
+
+
+def mdx_android_hw_probe(source,bitrate):
+    # Listing an encoder is not proof of device access. Encode and decode a
+    # short fixture at actual dimensions and FPS; reject hangs and invalid output.
+    import tempfile
+    w,h=source['width'],source['height']
+    if min(w,h)<1440: return False
+    try:
+        enc=subprocess.run(['ffmpeg','-hide_banner','-encoders'],capture_output=True,text=True,timeout=8)
+        if 'h264_mediacodec' not in enc.stdout: return False
+        rate=source.get('avg_frame_rate') or '30/1'
+        n,d=map(float,rate.split('/'))
+        if not d or not 1<=n/d<=120: rate='30'
+        with tempfile.TemporaryDirectory(dir=mdx_job,prefix='mdx_hw_probe_') as folder:
+            out=Path(folder)/'probe.mp4'
+            start=time.monotonic()
+            subprocess.run(['ffmpeg','-v','error','-nostdin','-y','-f','lavfi','-i',f'testsrc2=size={w}x{h}:rate={rate}','-frames:v','12','-an','-c:v','h264_mediacodec','-pix_fmt','nv12','-b:v',str(bitrate),str(out)],check=True,capture_output=True,timeout=12)
+            p=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',str(out)],timeout=8))
+            if not mdx_android_hw_valid(p,source): return False
+            subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(out),'-f','null','-'],check=True,capture_output=True,timeout=12)
+            mdx_log('[mdx_android_hw] probe_pass seconds='+str(round(time.monotonic()-start,2)))
+            return True
+    except (OSError,ValueError,subprocess.SubprocessError) as exc:
+        mdx_log('[mdx_android_hw] probe_failed='+type(exc).__name__)
+    return False
+
+
 def mdx_fast_h264_options():
     return []
 
@@ -4323,4 +4426,4 @@ elif __name__ == '__main__':
                 mdx_line('07  /  결과 전달 실패\n\n작업 결과를 단축어로 전달하지 못했어요.','ERROR')
         # 상세 오류는 결과 JSON과 단축어 알림으로 전달합니다.
 
-# MDX_EOF: yt-android-110-rc.002
+# MDX_EOF: yt-android-110-rc.003
