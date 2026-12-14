@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "published_at": "2026-12-13",
+  "published_at": "2026-12-14",
   "shortcuts": {
     "youtube_downloader": {
       "name": "YouTube Downloader",
@@ -20,14 +20,15 @@
     "instagram_downloader": {
       "name": "인스타 미디어 다운로드",
       "status": "published",
-      "version": "1.2.0",
-      "version_code": 1002000,
-      "install_url": "https://www.icloud.com/shortcuts/4183042c775b462da64d46b9b1ae31d2",
+      "version": "1.2.1",
+      "version_code": 1002001,
+      "install_url": "https://www.icloud.com/shortcuts/cbf2ee6ee82b4822a38f9f5863746a8d",
       "notes": [
-        "프로필 사진 저장 추가 및 제공되는 고해상도 후보 실측 비교",
-        "로그인·로그아웃과 인증 연결 개선, 인증 후 반복 브라우저 공유 없이 다운로드",
-        "릴스·스토리·하이라이트 탐색 및 음악 포함 사진의 사진·MP4 선택 저장 개선",
-        "FFprobe 검증 및 조회 오류 진단 개선, 저장 성공 후 다운로드 캐시 자동 정리와 실패 파일 보호"
+        "기존 인증 연결 보존, 로그인·로그아웃 취소·중단 및 일시적 연결 확인 실패 대응 개선",
+        "IG-AUTH-201 등 오류 분류 및 진단 보완, 단축어 계정 연결 해제 추가",
+        "중복 다운로드 감소, 미리보기 재사용 및 실행 안정성 개선, 기존 최고화질 정책 유지",
+        "게시물 정보 복사: 작성자 아이디 → 내용 → 링크",
+        "로그인·로그아웃 완료 후 a-Shell mini를 앱 전환기에서 완전히 종료하고 단축어를 다시 실행해 주세요."
       ],
       "detail_url": "https://app.notion.com/p/421672d9690b816baabace4550da76b4",
       "required": false
