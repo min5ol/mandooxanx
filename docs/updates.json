@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "published_at": "2026-12-14",
+  "published_at": "2026-12-15",
   "shortcuts": {
     "youtube_downloader": {
       "name": "YouTube Downloader",
@@ -60,6 +60,21 @@
         "PhotoKit 직접 저장, 원본 게시일·다운로드 날짜 선택, 게시물 설명·정리된 링크 복사, 원본 게시물 복귀 및 오류 안내"
       ],
       "detail_url": "https://app.notion.com/p/432672d9690b81aaae5df0ecb319d807",
+      "required": false
+    },
+    "weverse_downloader": {
+      "name": "위버스 미디어 다운로드",
+      "status": "published",
+      "version": "1.0.0",
+      "version_code": 1000000,
+      "install_url": "https://www.icloud.com/shortcuts/c86f80f917844831bf2fb5b81a53ab51",
+      "notes": [
+        "게시물·모먼트 사진 및 영상, 다중 미디어 전체·개별 저장",
+        "일반·음성 LIVE 다시보기 고속 전송 및 공식 썸네일 동시 저장",
+        "다운로드 권한이 있는 멤버십 사진 및 공개 게시물 기반 아티스트 프로필 저장; 멤버십 영상 미지원",
+        "최고화질 우선, 원본 게시일·다운로드 날짜 설정, 사진 앱 직접 저장, 자동 복귀"
+      ],
+      "detail_url": "https://app.notion.com/p/437672d9690b8124a3bfc9c1faacf832",
       "required": false
     }
   }
