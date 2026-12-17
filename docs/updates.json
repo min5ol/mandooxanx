@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "published_at": "2026-12-15",
+  "published_at": "2026-12-17",
   "shortcuts": {
     "youtube_downloader": {
       "name": "YouTube Downloader",
@@ -20,14 +20,14 @@
     "instagram_downloader": {
       "name": "인스타 미디어 다운로드",
       "status": "published",
-      "version": "1.2.1",
-      "version_code": 1002001,
-      "install_url": "https://www.icloud.com/shortcuts/cbf2ee6ee82b4822a38f9f5863746a8d",
+      "version": "1.2.2",
+      "version_code": 1002002,
+      "install_url": "https://www.icloud.com/shortcuts/cf860d2786264334a8c1e465677a65ea",
       "notes": [
-        "기존 인증 연결 보존, 로그인·로그아웃 취소·중단 및 일시적 연결 확인 실패 대응 개선",
-        "IG-AUTH-201 등 오류 분류 및 진단 보완, 단축어 계정 연결 해제 추가; 게시물 정보 복사: 작성자 아이디 → 내용 → 링크",
-        "중복 다운로드 감소, 미리보기 재사용 및 실행 안정성 개선, 기존 최고화질 정책 유지",
-        "로그인·로그아웃 완료 후 a-Shell mini를 앱 전환기에서 완전히 종료하고 단축어를 다시 실행해 주세요."
+        "IG-AUTH-201 게시물 조회 오류 대응: Instaloader 4.16.1 이상 버전 확인 및 필요한 경우 모듈 업데이트",
+        "IG-AUTH-227 스토리 연결 확인 오류 대응 및 공식 웹 로그인 후 복귀 흐름 개선",
+        "로그인·연결 확인 관련 오류 안내와 진단 개선, 기존 다운로드 및 품질 정책 유지",
+        "로그인·로그아웃 완료 후 a-Shell mini를 완전히 종료하고 단축어를 다시 실행해 주세요."
       ],
       "detail_url": "https://app.notion.com/p/421672d9690b816baabace4550da76b4",
       "required": false
