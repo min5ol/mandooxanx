@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "published_at": "2026-12-17",
+  "published_at": "2026-12-19",
   "shortcuts": {
     "youtube_downloader": {
       "name": "YouTube Downloader",
@@ -75,6 +75,21 @@
         "최고화질 우선, 원본 게시일·다운로드 날짜 설정, 사진 앱 직접 저장, 자동 복귀"
       ],
       "detail_url": "https://app.notion.com/p/437672d9690b8124a3bfc9c1faacf832",
+      "required": false
+    },
+    "rednote_downloader": {
+      "name": "샤오홍슈 미디어 다운로드",
+      "status": "published",
+      "version": "1.0.0",
+      "version_code": 1000000,
+      "install_url": "https://www.icloud.com/shortcuts/fb78d8d88b5c4be598bbbed2125ba66b",
+      "notes": [
+        "사진·영상 저장 및 다중 사진 전체·개별 선택, 사진 앱 저장과 실제 품질 검사",
+        "영상은 웹 258 후보 우선, 플랫폼 워터마크 포함 259 제외; 동영상 초고화질(4K 포함) 추출 연구 중",
+        "원본 게시일·다운로드 날짜 선택, 게시물 작성자·본문·번역·날짜·링크 복사",
+        "샤오홍슈 앱에서 링크 복사 후 iPhone 단축어 앱에서 직접 실행; a-Shell mini 필요"
+      ],
+      "detail_url": "https://app.notion.com/p/43b672d9690b8105a133f770fc5746ad",
       "required": false
     }
   }
